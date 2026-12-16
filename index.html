@@ -18,6 +18,16 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:in
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-weight:700;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pill.login img.av{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.plans{display:grid;gap:10px;margin-top:14px}
+.plans button{display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-weight:800;font-size:16px;cursor:pointer}
+.plans button:hover,.plans button:focus-visible{border-color:var(--pink)}
+.plans button span{color:var(--gold)}
+.qr{width:220px;max-width:70vw;aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;display:block;margin:6px auto}
+.banks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:220px;overflow:auto}
+.banks a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center;color:var(--mute)}
+.banks img{width:44px;height:44px;border-radius:10px}
+.wt{color:var(--mute);font-size:13px;text-align:center}
+#bn{color:#ff8a9a;margin-top:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -42,7 +52,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
  <div class="bar">
   <a class="brand" href="#top"><img src="mark.webp" alt=""><b>MaaDrama</b></a>
   <button class="pill r18" aria-label="18+ кинонууд">18+</button>
-  <a class="pill vipb" href="#price">♛ Эрх авах</a>
+  <a class="pill vipb" href="#price" data-buy>♛ Эрх авах</a>
   <button class="pill bell" aria-label="Мэдэгдэл"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/></svg><i>3</i></button>
   <button class="pill appb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg><span>Апп</span></button>
   <button class="pill login" data-open><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Нэвтрэх</span></button>
@@ -95,7 +105,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .stats b{display:block;font:800 28px "Exo 2";color:var(--pink2)}
 .stats span{color:var(--mute);font-size:13px}
 </style>
- <section class="price" id="price"><div><b>Бүх драм, бүх анги</b><p>7 хоног 8,900₮ · 1 сар 15,900₮</p><small>1-р анги үнэгүй · QPay, дансаар төлөөд шууд үзнэ</small></div><button class="pill" data-open>♛ Эрх авах</button></section>
+ <section class="price" id="price"><div><b>Бүх драм, бүх анги</b><p>7 хоног 8,900₮ · 1 сар 15,900₮</p><small>1-р анги үнэгүй · QPay, дансаар төлөөд шууд үзнэ</small></div><button class="pill" data-buy>♛ Эрх авах</button></section>
  <section class="genres"><div class="kick">СОНИРХЛООРОО</div><h2>Төрөл, сэдвээр үзэх</h2><div class="gr" id="genres"></div></section>
  <div class="stats"><div><b>94</b><span>сүүлийн 1 цагт үзсэн</span></div><div><b>+15</b><span>24 цагт нэмэгдсэн</span></div><div><b>+120</b><span>7 хоногт нэмэгдсэн</span></div></div>
 
@@ -180,7 +190,7 @@ body.w #watch{display:block}body.w main{display:none}
  <div class="wh"><div><div class="kick">MAADRAMA ORIGINAL</div><h1 id="wt"></h1><span class="vw" style="margin-top:12px">👁 <span id="wv"></span> үзэлт</span></div>
   <div class="acts"><button class="pill" id="like">♡ <span>0</span></button><button class="pill" id="share">Хуваалцах</button></div></div>
  <div class="stage"><div class="player" id="pl"><div class="bgp" id="pbg"></div><button class="pill cc">CC MN</button><button class="play" aria-label="Тоглуулах">▶</button><div class="bar2"><span id="pt">0:00</span><i></i><span>2:13</span></div>
-  <div class="lock"><span class="li2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 id="lt"></h3><p id="lp"></p><button class="pill" data-open>♛ Эрх авах</button><small>Бүх драм 8,900₮-өөс · QPay, дансаар</small><button class="back" id="ep1">1-р ангийг үзэх</button></div>
+  <div class="lock"><span class="li2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 id="lt"></h3><p id="lp"></p><button class="pill" data-buy>♛ Эрх авах</button><small>Бүх драм 8,900₮-өөс · QPay, дансаар</small><button class="back" id="ep1">1-р ангийг үзэх</button></div>
  </div></div>
  <div class="card"><div class="eh"><div><h2>Ангиуд</h2><small>Нийт <span id="en"></span> анги</small></div><span class="pill cur" id="ec">1-р анги</span></div><div class="eps" id="eps"></div></div>
  <div class="card syn"><h2>Товч агуулга</h2><p id="syn"></p></div>
@@ -225,7 +235,12 @@ dialog .pill{width:100%;margin-top:12px;border-radius:14px}
 </style>
 <dialog id="login"><button class="cl" data-close aria-label="Хаах">×</button><div id="lgin"><h2>Нэвтрэх</h2><p>Утасны дугаар эсвэл Google акаунтаараа нэвтэрнэ үү.</p>
  <form id="lf"><label class="f"><span style="color:var(--mute)">+976</span><input inputmode="numeric" maxlength="8" placeholder="99112233" aria-label="Утасны дугаар"></label><button class="pill pk" type="submit">SMS код авах</button></form>
- <div class="or">эсвэл</div><button class="pill" id="g">Google-ээр нэвтрэх</button></div><div id="acct" hidden><h2>Миний бүртгэл</h2><p><b id="an"></b><br><span id="ae" style="color:var(--mute)"></span></p><button class="pill" id="lo">Гарах</button></div><div id="ln" role="status"></div></dialog>
+ <div class="or">эсвэл</div><button class="pill" id="g">Google-ээр нэвтрэх</button></div><div id="acct" hidden><h2>Миний бүртгэл</h2><p><b id="an"></b><br><span id="ae" style="color:var(--mute)"></span></p><p id="avip" style="font-weight:700"></p><button class="pill" data-buy style="margin-bottom:10px">♛ Эрх авах / сунгах</button><br><button class="pill" id="lo">Гарах</button></div><div id="ln" role="status"></div></dialog>
+<dialog id="buy"><button class="cl" data-close aria-label="Хаах">×</button>
+ <div id="b1"><h2>Эрх авах</h2><p>Бүх драмын бүх ангийг хязгааргүй үзнэ.</p><div id="plans" class="plans"></div></div>
+ <div id="b2" hidden><h2 id="bt"></h2><p id="bamt" style="font-weight:800;font-size:20px;margin:4px 0"></p><img id="bqr" alt="QPay QR код" class="qr"><p style="color:var(--mute);font-size:13px;margin:6px 0 10px">Банкны аппаа сонгох эсвэл QR кодыг уншуулна уу</p><div id="banks" class="banks"></div><p class="wt">⏳ Төлбөр хүлээж байна… Төлөгдмөгц эрх автоматаар нээгдэнэ.</p></div>
+ <div id="b3" hidden><h2>Амжилттай ✓</h2><p id="bdone"></p><button class="pill pk" data-close>Үзэж эхлэх</button></div>
+ <div id="bn" role="status"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -270,7 +285,7 @@ const route=()=>{const m=location.hash.match(/^#watch-(\d+)$/);if(m)openW(+m[1]%
 addEventListener('hashchange',route);route();
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b))}));
 const dlg=document.getElementById('login'),ln=document.getElementById('ln');
-document.addEventListener('click',e=>{if(e.target.closest('[data-open]')){e.preventDefault();ln.textContent='';dlg.showModal()}if(e.target.closest('[data-close]'))dlg.close()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-open]')){e.preventDefault();ln.textContent='';dlg.showModal()}if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
 const demo=()=>{ln.textContent='Демо хувилбар: нэвтрэлт, төлбөр удахгүй холбогдоно.'};
 document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();ln.textContent='SMS нэвтрэлт удахгүй нээгдэнэ. Одоохондоо Google-ээр нэвтэрнэ үү.'});
 const SB=window.supabase?supabase.createClient('https://txpvlutsxjdyrlsshlhy.supabase.co','sb_publishable_KorB4lqVADiKeLtp21hR-w_l8Dso4HT'):null;
@@ -279,13 +294,35 @@ const paint=()=>{const md=me?me.user_metadata||{}:{},nm=me?(md.full_name||md.nam
  document.querySelectorAll('.login span,.tl span').forEach(x=>x.textContent=nm);
  document.querySelectorAll('.pill.login').forEach(b=>{let im=b.querySelector('img.av');if(me&&md.avatar_url){if(!im){im=document.createElement('img');im.className='av';im.alt='';im.referrerPolicy='no-referrer';b.prepend(im)}im.src=md.avatar_url;b.querySelector('svg').style.display='none'}else{if(im)im.remove();b.querySelector('svg').style.display=''}});
  document.getElementById('lgin').hidden=!!me;document.getElementById('acct').hidden=!me;
- if(me){document.getElementById('an').textContent=md.full_name||md.name||'';document.getElementById('ae').textContent=me.email||''}};
+ if(me){document.getElementById('an').textContent=md.full_name||md.name||'';document.getElementById('ae').textContent=me.email||'';
+  SB.rpc('vip_until').then(({data})=>{const v=data&&new Date(data)>new Date();document.getElementById('avip').textContent=v?'♛ VIP: '+new Date(data).toLocaleDateString('mn-MN')+' хүртэл':'Эрх байхгүй'})}};
 if(SB)SB.auth.onAuthStateChange((ev,ss)=>{const was=me&&me.id;me=ss?ss.user:null;paint();if(LIVE&&document.body.classList.contains('w')&&(me&&me.id)!==was)play(cur.e);if(ev==='SIGNED_IN'&&location.hash.includes('access_token'))history.replaceState(null,'',location.pathname)});
 document.getElementById('g').addEventListener('click',async()=>{if(!SB)return demo();ln.textContent='Google руу шилжиж байна…';const{error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error)ln.textContent='Алдаа гарлаа: '+error.message});
 const loadLive=async()=>{if(!SB)return;const{data,error}=await SB.from('dramas').select('id,title,synopsis,poster_url,badge,featured,views,sort,episodes(id,num,is_free)').eq('published',true).order('featured',{ascending:false}).order('sort').order('id',{ascending:false});
  if(error||!data||!data.length)return;data.forEach(d=>d.eps=(d.episodes||[]).sort((a,b)=>a.num-b.num));LIVE=data;T.length=0;data.forEach(d=>T.push(d.title));
  const sm=document.querySelector('.sample');if(sm)sm.remove();render();route()};
 loadLive();
+const bd=document.getElementById('buy'),bn=document.getElementById('bn');let poll=null;
+const stopPoll=()=>{if(poll){clearInterval(poll);poll=null}};bd.addEventListener('close',stopPoll);
+const step=n=>['b1','b2','b3'].forEach((x,i)=>document.getElementById(x).hidden=i!==n-1);
+const openBuy=async()=>{if(!me){ln.textContent='Эрх авахын тулд эхлээд нэвтэрнэ үү.';dlg.showModal();return}
+ if(dlg.open)dlg.close();bn.textContent='';step(1);bd.showModal();
+ const{data,error}=await SB.from('plans').select('code,title,amount,days').eq('active',true).order('sort');
+ if(error){bn.textContent='Алдаа: '+error.message;return}
+ document.getElementById('plans').innerHTML=data.map(p=>`<button data-plan="${p.code}">${p.title}<span>${p.amount.toLocaleString('en-US')}₮</span></button>`).join('')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-buy]')){e.preventDefault();openBuy()}});
+document.getElementById('plans').addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b)return;bn.textContent='Нэхэмжлэх үүсгэж байна…';
+ const{data,error}=await SB.functions.invoke('qpay',{body:{action:'create',plan:b.dataset.plan}});
+ if(error||!data||data.error){let m=data&&data.error;if(!m&&error&&error.context){try{m=(await error.context.json()).error}catch(_){}}bn.textContent='Төлбөр үүсгэж чадсангүй. '+(m||'Дахин оролдоно уу.');return}
+ bn.textContent='';step(2);document.getElementById('bt').textContent=data.description.replace('MaaDrama — ','');document.getElementById('bamt').textContent=data.amount.toLocaleString('en-US')+'₮';
+ document.getElementById('bqr').src=data.qr_image?'data:image/png;base64,'+data.qr_image:'';
+ document.getElementById('banks').innerHTML=(data.urls||[]).map(u=>`<a href="${encodeURI(u.link||'#')}" rel="noopener"><img src="${encodeURI(u.logo||'')}" alt="">${(u.name||'').replace(/[<>&"]/g,'')}</a>`).join('');
+ const id=data.payment_id;let k=0;stopPoll();
+ poll=setInterval(async()=>{k++;let st=null;
+  if(k%4===0){const r=await SB.functions.invoke('qpay',{body:{action:'check',payment_id:id}});st=r.data&&r.data.status}
+  else{const r=await SB.from('payments').select('status').eq('id',id).maybeSingle();st=r.data&&r.data.status}
+  if(st==='paid'){stopPoll();const v=await SB.rpc('vip_until');document.getElementById('bdone').textContent='Таны эрх '+(v.data?new Date(v.data).toLocaleDateString('mn-MN'):'')+' хүртэл нээгдлээ.';step(3);paint();if(LIVE&&document.body.classList.contains('w'))play(cur.e)}
+  if(k>400)stopPoll()},3000)});
 document.getElementById('lo').addEventListener('click',async()=>{if(SB)await SB.auth.signOut();dlg.close()});
 document.getElementById('q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();document.querySelectorAll('.c,.big,.li').forEach(c=>{c.style.display=!v||c.textContent.toLowerCase().includes(v)?'':'none'})});
 }
