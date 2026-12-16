@@ -141,7 +141,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .li b{font-size:14px;font-weight:700}
 .li small{display:block;color:var(--mute);font-size:12px}
 </style>
- <section class="rank" id="rank"><div class="kick">ЧАНСАА · ТОП 20</div><h2 style="font-size:22px">Өнөөдрийн хамгийн их үзэлттэй</h2>
+ <section class="rank" id="rank"><div class="kick">ЧАНСАА · ТОП 20</div><h2 style="font-size:22px">Өнөөдрийн хамгийн их үзсэн</h2>
   <div class="tabs" role="tablist"><button class="on">Өнөөдөр</button><button>7 хоног</button><button>Сар</button><button>Жил</button></div>
   <div class="list" id="list"></div></section>
 </div></main>
@@ -260,7 +260,7 @@ const hd=document.getElementById('hdots');if(hd){const n=Math.min(6,T.length);hd
 ago=["Өнөөдөр","Өчигдөр","Уржигдар","3 хоногийн өмнө","5 хоногийн өмнө"];
 row=(id,off)=>{document.getElementById(id).innerHTML=T.map((_,k)=>T[(k+off)%T.length]).slice(0,12).map((t,i)=>{const[b,c]=B[(i+off)%3];return`<a class="c" href="#watch-${T.indexOf(t)}"><div class="p" style="${pb(T.indexOf(t))}"><span class="bd ${c}">${b}</span><span class="vw">👁 ${views(i+off)} үзэлт</span></div><div class="ct"><h3>${t}</h3><small class="${i%5<2?'nw':''}">${ago[i%5]} нэмэгдсэн</small></div></a>`}).join('')};
 row('r1',0);row('r2',5);row('r3',9);row('r4',13);
-document.getElementById('list').innerHTML=T.map((t,i)=>`<a class="li" href="#watch-${i}"><span class="n">${i+1}</span><span class="th" style="${pb(i)}"></span><span><b>${t}</b><small>👁 ${views(i+11)} үзэлт</small></span></a>`).join('');
+document.getElementById('list').innerHTML=T.map((t,i)=>`<a class="li" href="#watch-${i}"><span class="n">${i+1}</span><span class="th" style="${pb(i)}"></span><span><b>${t}</b></span></a>`).join('');
 
 row('r5',3);};
 render();
@@ -384,7 +384,7 @@ h1,h2,h3{font-family:Manrope,system-ui,sans-serif;font-weight:800}
 .genres{margin-top:24px}
 .gr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
 .gr>*{flex:0 0 auto;background:var(--s1);border-color:var(--line)}
-.gr>.on{background:#3a0d1f;border-color:#7a1a42;color:#ffd0e4}.hide{display:none!important}
+.gr>.on{background:#3a0d1f;border-color:#7a1a42;color:#ffd0e4}.hide{display:none!important}.vw{display:none!important}
 /* stats */
 .stats{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--s1);overflow:hidden}
 .stats div{border:0;border-radius:0;background:none;border-left:1px solid var(--line);padding:12px 14px}
