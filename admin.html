@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Админ · MaaDrama</title>
+<link rel="icon" href="mark.webp">
+<style>
+:root{--bg:#0b0509;--s1:#160b12;--s2:#21111b;--line:#3a2030;--ink:#f6eef3;--mute:#b79aab;--pink:#ff2d8a;--gold:#f2c94c;--ok:#3dd68c;--bad:#ff5d6c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,5,9,.95);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+header img{height:34px;border-radius:8px}
+header b{font-size:18px}header .sp{flex:1}
+header small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--pink)}
+.btn.pk{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn.del{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0}
+.tabs button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.center{text-align:center;padding:60px 16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mute)}
+label>input,label>textarea,label>select{display:block;width:100%;margin-top:4px}
+input,textarea,select{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:40px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--pink);outline-offset:0}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.chk input{min-height:auto;width:18px;height:18px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+th{color:var(--mute);font-weight:600;font-size:12px}
+.th{width:44px;aspect-ratio:2/3;border-radius:6px;object-fit:cover;background:var(--s2);display:block}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--s2);border:1px solid var(--line)}
+.tag.on{background:rgba(61,214,140,.15);border-color:var(--ok);color:var(--ok)}
+.muted{color:var(--mute)}
+.pv{width:120px;aspect-ratio:2/3;border-radius:10px;object-fit:cover;background:var(--s2);border:1px solid var(--line)}
+.eprow input[type=url]{width:100%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="mark.webp" alt=""><b>MaaDrama админ</b><span class="sp"></span><small id="who"></small><button class="btn sm hide" id="out">Гарах</button></div></header>
+
+<main class="wrap">
+ <div id="s-login" class="center hide"><h2>Админ нэвтрэх</h2><p class="muted">Админ эрхтэй Gmail-ээрээ нэвтэрнэ үү.</p><button class="btn pk" id="g">Google-ээр нэвтрэх</button></div>
+ <div id="s-no" class="center hide"><h2>Эрх байхгүй</h2><p class="muted">Энэ акаунтад админ эрх олгогдоогүй байна.</p></div>
+ <div id="s-load" class="center">Ачаалж байна…</div>
+
+ <div id="s-app" class="hide">
+  <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button></div>
+
+  <section id="t-dr">
+   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Драмууд</h2><button class="btn pk" id="new">+ Шинэ драм</button></div>
+   <div class="card scroll"><table><thead><tr><th></th><th>Нэр</th><th>Анги</th><th>Төлөв</th><th></th></tr></thead><tbody id="dl"></tbody></table><p id="dempty" class="muted hide">Одоогоор драм алга. "+ Шинэ драм" дарж нэмнэ үү.</p></div>
+  </section>
+
+  <section id="t-ed" class="hide">
+   <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="edh">Шинэ драм</h2><button class="btn" id="back">← Буцах</button></div>
+   <div class="card">
+    <div class="row" style="align-items:flex-start;gap:16px">
+     <div><img class="pv" id="pv" alt=""><div style="margin-top:8px"><label class="btn sm" style="display:inline-flex;align-items:center;color:var(--ink)">Постер оруулах<input type="file" id="pf" accept="image/*" hidden></label></div></div>
+     <div style="flex:1;min-width:240px" class="grid2">
+      <label style="grid-column:1/-1">Нэр *<input id="f-title" required></label>
+      <label style="grid-column:1/-1">Постерын холбоос (эсвэл зураг оруулна)<input id="f-poster" type="url" placeholder="https://..."></label>
+      <label style="grid-column:1/-1">Товч агуулга<textarea id="f-syn"></textarea></label>
+      <label>Төрлүүд (таслалаар)<input id="f-genres" placeholder="Хайр дурлал, Тэрбумтан"></label>
+      <label>Тэмдэг<select id="f-badge"><option value="">—</option><option>ИХ ҮЗЭЛТТЭЙ</option><option>ОНЦГОЙ</option><option>VIP</option><option>ШИНЭ</option></select></label>
+      <label>Эрэмбэ (бага нь эхэнд)<input id="f-sort" type="number" value="0"></label>
+      <div style="display:grid;gap:8px;align-content:end">
+       <label class="chk"><input type="checkbox" id="f-pub"> Нийтлэх (сайтад харагдана)</label>
+       <label class="chk"><input type="checkbox" id="f-feat"> Онцгой (дээд слайдерт)</label>
+       <label class="chk"><input type="checkbox" id="f-dub"> Монгол дуу оруулгатай</label>
+      </div>
+     </div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn pk" id="save">Хадгалах</button><button class="btn del hide" id="del">Драм устгах</button><span id="smsg" class="muted"></span></div>
+   </div>
+
+   <div class="card hide" id="epcard">
+    <h3 style="margin-top:0">Ангиуд</h3>
+    <div class="row"><label>Нэмэх анги<input id="ea" type="number" min="1" value="10" style="width:90px"></label><label>Эхний хэдэн анги үнэгүй<input id="ef" type="number" min="0" value="1" style="width:90px"></label><button class="btn" id="eadd" style="align-self:flex-end">Анги нэмэх</button></div>
+    <p class="muted" style="font-size:13px">Видео холбоос: Kinescope (kinescope.io/...), YouTube, эсвэл .mp4 холбоос. Үнэгүй биш ангийг зөвхөн эрхтэй хүн үзнэ.</p>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Үнэгүй</th><th style="width:60%">Видео холбоос</th><th></th></tr></thead><tbody id="el"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn pk" id="esave">Ангиудыг хадгалах</button><span id="emsg" class="muted"></span></div>
+   </div>
+  </section>
+
+  <section id="t-vip" class="hide">
+   <h2>Эрх олгох</h2>
+   <div class="card"><div class="row" style="align-items:flex-end">
+    <label style="flex:1;min-width:220px">Хэрэглэгчийн Gmail<input id="ve" type="email" placeholder="name@gmail.com"></label>
+    <label>Хоног<select id="vd"><option value="7">7 хоног</option><option value="30" selected>30 хоног</option><option value="90">90 хоног</option><option value="365">1 жил</option></select></label>
+    <button class="btn pk" id="vg">Эрх олгох</button></div>
+    <p id="vmsg" class="muted"></p>
+    <p class="muted" style="font-size:13px">Хэрэглэгч сайтад нэг удаа нэвтэрсэн байх ёстой. Одоо байгаа эрх дээр нь нэмж сунгана.</p></div>
+  </section>
+
+  <section id="t-us" class="hide">
+   <div class="row" style="justify-content:space-between"><h2>Хэрэглэгчид</h2><input id="uq" placeholder="Имэйлээр хайх" style="width:220px"></div>
+   <div class="card scroll"><table><thead><tr><th>Имэйл</th><th>Бүртгүүлсэн</th><th>Сүүлд орсон</th><th>VIP дуусах</th><th></th></tr></thead><tbody id="ul"></tbody></table></div>
+  </section>
+
+  <section id="t-pay" class="hide">
+   <h2>Төлбөр</h2>
+   <div class="card scroll"><table><thead><tr><th>Огноо</th><th>Багц</th><th>Дүн</th><th>Төлөв</th><th>Гүйлгээний утга</th></tr></thead><tbody id="pl"></tbody></table><p id="pempty" class="muted hide">Одоогоор төлбөр алга.</p></div>
+  </section>
+ </div>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const SB=supabase.createClient('https://txpvlutsxjdyrlsshlhy.supabase.co','sb_publishable_KorB4lqVADiKeLtp21hR-w_l8Dso4HT');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>['s-login','s-no','s-load','s-app'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)};
+const fmt=d=>d?new Date(d).toLocaleString('mn-MN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+let cur=null,eps=[];
+
+$('g').onclick=()=>SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
+$('out').onclick=async()=>{await SB.auth.signOut();location.reload()};
+
+async function boot(session){
+  if(!session){show('s-login');$('who').textContent='';$('out').classList.add('hide');return}
+  $('who').textContent=session.user.email;$('out').classList.remove('hide');
+  const {data}=await SB.rpc('is_admin');
+  if(!data){show('s-no');return}
+  show('s-app');loadDramas();
+}
+let booted=false;
+SB.auth.onAuthStateChange((ev,s)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(ev==='SIGNED_IN'&&booted)return;booted=true;if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);boot(s)}});
+
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['dr','vip','us','pay'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));$('t-ed').classList.add('hide');
+  if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays()};
+
+async function loadDramas(){
+  const {data,error}=await SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false});
+  if(error)return toast(error.message);
+  $('dempty').classList.toggle('hide',data.length>0);
+  $('dl').innerHTML=data.map(d=>`<tr><td>${d.poster_url?`<img class="th" src="${esc(d.poster_url)}" alt="">`:'<span class="th"></span>'}</td><td><b>${esc(d.title)}</b>${d.featured?' <span class="tag">Онцгой</span>':''}</td><td>${d.episodes?.[0]?.count??0}</td><td><span class="tag ${d.published?'on':''}">${d.published?'Нийтэлсэн':'Ноорог'}</span></td><td><button class="btn sm" data-ed="${d.id}">Засах</button></td></tr>`).join('');
+}
+$('dl').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)openEd(+b.dataset.ed)};
+$('new').onclick=()=>openEd(null);
+$('back').onclick=()=>{$('t-ed').classList.add('hide');$('t-dr').classList.remove('hide');loadDramas()};
+
+async function openEd(id){
+  $('t-dr').classList.add('hide');$('t-ed').classList.remove('hide');$('smsg').textContent='';$('emsg').textContent='';
+  cur=null;let d={title:'',synopsis:'',poster_url:'',genres:[],badge:'',sort:0,published:false,featured:false,dubbed:false};
+  if(id){const r=await SB.from('dramas').select('*').eq('id',id).single();if(r.error)return toast(r.error.message);d=r.data;cur=d}
+  $('edh').textContent=id?'Драм засах':'Шинэ драм';
+  $('f-title').value=d.title;$('f-syn').value=d.synopsis||'';$('f-poster').value=d.poster_url||'';$('pv').src=d.poster_url||'';
+  $('f-genres').value=(d.genres||[]).join(', ');$('f-badge').value=d.badge||'';$('f-sort').value=d.sort||0;
+  $('f-pub').checked=d.published;$('f-feat').checked=d.featured;$('f-dub').checked=d.dubbed;
+  $('del').classList.toggle('hide',!id);$('epcard').classList.toggle('hide',!id);
+  if(id)loadEps();
+  scrollTo(0,0);
+}
+$('f-poster').oninput=()=>$('pv').src=$('f-poster').value;
+$('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('smsg').textContent='Постер оруулж байна…';
+  const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=`${crypto.randomUUID()}.${ext}`;
+  const {error}=await SB.storage.from('posters').upload(path,f,{contentType:f.type,upsert:false});
+  if(error){$('smsg').textContent='Алдаа: '+error.message;return}
+  const url=SB.storage.from('posters').getPublicUrl(path).data.publicUrl;$('f-poster').value=url;$('pv').src=url;$('smsg').textContent='Постер орлоо. "Хадгалах" дарна уу.';e.target.value=''};
+
+$('save').onclick=async()=>{
+  const row={title:$('f-title').value.trim(),synopsis:$('f-syn').value.trim()||null,poster_url:$('f-poster').value.trim()||null,
+    genres:$('f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),badge:$('f-badge').value||null,sort:+$('f-sort').value||0,
+    published:$('f-pub').checked,featured:$('f-feat').checked,dubbed:$('f-dub').checked};
+  if(!row.title){$('smsg').textContent='Нэрээ бичнэ үү.';return}
+  $('save').disabled=true;
+  const r=cur?await SB.from('dramas').update(row).eq('id',cur.id).select().single():await SB.from('dramas').insert(row).select().single();
+  $('save').disabled=false;
+  if(r.error){$('smsg').textContent='Алдаа: '+r.error.message;return}
+  const isNew=!cur;cur=r.data;$('smsg').textContent='Хадгаллаа ✓';toast('Хадгаллаа');
+  if(isNew){$('edh').textContent='Драм засах';$('del').classList.remove('hide');$('epcard').classList.remove('hide');loadEps()}
+};
+$('del').onclick=async()=>{if(!cur||!confirm(`"${cur.title}" драмыг бүх ангитай нь устгах уу? Буцаах боломжгүй.`))return;
+  const {error}=await SB.from('dramas').delete().eq('id',cur.id);if(error)return toast(error.message);toast('Устгалаа');$('back').click()};
+
+async function loadEps(){
+  const {data,error}=await SB.from('episodes').select('id,num,is_free,episode_videos(video_url)').eq('drama_id',cur.id).order('num');
+  if(error)return toast(error.message);
+  eps=data;
+  $('el').innerHTML=data.map(e=>`<tr class="eprow" data-id="${e.id}"><td><b>${e.num}</b></td><td><input type="checkbox" class="fr" ${e.is_free?'checked':''} aria-label="${e.num}-р анги үнэгүй"></td><td><input type="url" class="vu" value="${esc(e.episode_videos?.video_url||e.episode_videos?.[0]?.video_url||'')}" placeholder="https://kinescope.io/..." aria-label="${e.num}-р ангийн видео"></td><td><button class="btn sm del" data-x="${e.id}">Устгах</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Анги алга. Дээрээс нэмнэ үү.</td></tr>';
+}
+$('eadd').onclick=async()=>{const n=Math.max(1,Math.min(300,+$('ea').value||1)),fr=Math.max(0,+$('ef').value||0);
+  const start=eps.reduce((m,e)=>Math.max(m,e.num),0);
+  const rows=Array.from({length:n},(_,k)=>({drama_id:cur.id,num:start+k+1,is_free:start+k+1<=fr}));
+  const {error}=await SB.from('episodes').insert(rows);if(error)return toast(error.message);toast(n+' анги нэмлээ');loadEps()};
+$('el').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(!confirm('Энэ ангийг устгах уу?'))return;
+  const {error}=await SB.from('episodes').delete().eq('id',+b.dataset.x);if(error)return toast(error.message);loadEps()};
+$('esave').onclick=async()=>{$('esave').disabled=true;$('emsg').textContent='Хадгалж байна…';let err=null;
+  const trs=[...document.querySelectorAll('#el tr[data-id]')];
+  const ups=[],dels=[],flags=[];
+  for(const tr of trs){const id=+tr.dataset.id,free=tr.querySelector('.fr').checked,url=tr.querySelector('.vu').value.trim(),old=eps.find(x=>x.id===id);
+    if(old&&old.is_free!==free)flags.push({id,free});
+    const oldUrl=old?.episode_videos?.video_url||old?.episode_videos?.[0]?.video_url||'';
+    if(url&&url!==oldUrl)ups.push({episode_id:id,video_url:url});else if(!url&&oldUrl)dels.push(id)}
+  for(const f of flags){const r=await SB.from('episodes').update({is_free:f.free}).eq('id',f.id);if(r.error)err=r.error}
+  if(ups.length){const r=await SB.from('episode_videos').upsert(ups);if(r.error)err=r.error}
+  if(dels.length){const r=await SB.from('episode_videos').delete().in('episode_id',dels);if(r.error)err=r.error}
+  $('esave').disabled=false;$('emsg').textContent=err?'Алдаа: '+err.message:'Хадгаллаа ✓';if(!err)loadEps()};
+
+$('vg').onclick=async()=>{const em=$('ve').value.trim();if(!em)return;$('vg').disabled=true;
+  const {data,error}=await SB.rpc('admin_grant_vip',{_email:em,_days:+$('vd').value});$('vg').disabled=false;
+  $('vmsg').textContent=error?'Алдаа: '+error.message:`✓ ${em} — эрх ${fmt(data)} хүртэл`};
+
+let uqT;$('uq').oninput=()=>{clearTimeout(uqT);uqT=setTimeout(loadUsers,300)};
+async function loadUsers(){const {data,error}=await SB.rpc('admin_users',{_q:$('uq').value.trim()});if(error)return toast(error.message);
+  $('ul').innerHTML=data.map(u=>{const v=u.vip_until&&new Date(u.vip_until)>new Date();return`<tr><td>${esc(u.email||'—')}</td><td>${fmt(u.created_at)}</td><td>${fmt(u.last_sign_in_at)}</td><td>${v?`<span class="tag on">${fmt(u.vip_until)}</span>`:'—'}</td><td>${u.email?`<button class="btn sm" data-g="${esc(u.email)}">Эрх олгох</button>`:''}</td></tr>`}).join('')}
+$('ul').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('ve').value=b.dataset.g;document.querySelector('.tabs [data-t=vip]').click()};
+
+async function loadPays(){const {data,error}=await SB.from('payments').select('*').order('created_at',{ascending:false}).limit(200);if(error)return toast(error.message);
+  $('pempty').classList.toggle('hide',data.length>0);
+  $('pl').innerHTML=data.map(p=>`<tr><td>${fmt(p.created_at)}</td><td>${esc(p.plan_code)}</td><td>${(p.amount||0).toLocaleString('en-US')}₮</td><td><span class="tag ${p.status==='paid'?'on':''}">${esc(p.status)}</span></td><td>${esc(p.ref||'')}</td></tr>`).join('')}
+}
+</script>
+</body>
+</html>
