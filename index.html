@@ -29,6 +29,66 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:in
 .wt{color:var(--mute);font-size:13px;text-align:center}
 #bn{color:#ff8a9a;margin-top:8px;font-size:14px}
 </style>
+<style>
+/* PrimeKino загварт ойртуулсан */
+:root{--bg:#050505;--s1:#121212;--s2:#1b1b1b;--line:#262626;--ink:#fafafa;--mute:#9a9a9a}
+body{background:#050505 radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%) fixed,#050505;background-image:radial-gradient(1.2px 1.2px at 8% 12%,rgba(255,255,255,.55) 50%,transparent 52%),radial-gradient(1px 1px at 72% 22%,rgba(255,255,255,.4) 50%,transparent 52%),radial-gradient(1.4px 1.4px at 38% 64%,rgba(255,255,255,.35) 50%,transparent 52%),radial-gradient(1px 1px at 88% 78%,rgba(255,255,255,.45) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 22% 90%,rgba(255,255,255,.3) 50%,transparent 52%),radial-gradient(1px 1px at 55% 40%,rgba(255,255,255,.35) 50%,transparent 52%);background-attachment:fixed;background-size:100% 100%}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;font-weight:800}
+.kick{display:none}
+.rank .kick{display:block;color:var(--ink);font:800 20px Manrope;letter-spacing:0}
+.rank h2{font:500 13px Manrope!important;color:var(--mute);margin-top:2px}
+.genres h2,.sec h2{font-size:20px}
+.sh{align-items:center}.sh a{color:var(--mute);font-weight:600;font-size:14px}
+/* hero */
+.hero{gap:12px;padding:0 0 4px;margin:14px -16px 0;padding-left:14%;padding-right:14%;scroll-padding:0 14%;scroll-snap-type:x mandatory}
+.hero .big{flex:0 0 72%;scroll-snap-align:center}
+@media(min-width:701px){.hero{padding-left:0;padding-right:0;margin:14px 0 0}.hero .big{flex-basis:min(32%,340px);scroll-snap-align:start}}
+.hero .p{border-radius:16px;border:0;padding:14px}
+.hb{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.hb h3{font-size:19px;line-height:1.2}
+.hb .watch{min-height:36px;padding:0 18px;background:var(--pink);border:0;color:#fff;font-weight:800;margin:4px 0 0}
+.vw{display:inline-flex;align-items:center;gap:4px;font:700 11px Manrope;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff}
+.dots{display:flex;justify-content:center;gap:6px;margin:10px 0 6px}
+.dots i{width:6px;height:6px;border-radius:99px;background:#3a3a3a;transition:width .2s}
+.dots i.on{width:22px;background:var(--pink)}
+.bd{top:10px;left:10px;border-radius:999px;padding:4px 10px;font-size:10.5px;background:#e11d48}
+.bd.ex{background:#e11d48}.bd.vip{background:var(--gold);color:#2a1a00}
+/* price */
+.price{flex-wrap:nowrap;gap:12px;margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line)}
+.price .cr{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#2a2410;color:var(--gold);font-size:20px}
+.price>div{flex:1}
+.price b{font:800 15px Manrope}
+.price p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.price em{font-style:normal;font-weight:800}.price em.g{color:#4ade80}.price em.r{color:var(--pink2)}
+.price .pill{min-height:36px;padding:0 14px;font-size:13px}
+.pnote{color:var(--mute);font-size:12px;margin:2px 2px 0}
+/* genres */
+.genres{margin-top:24px}
+.gr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
+.gr>*{flex:0 0 auto;background:var(--s1);border-color:var(--line)}
+.gr>*:first-child{background:#3a0d1f;border-color:#7a1a42;color:#ffd0e4}
+/* stats */
+.stats{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--s1);overflow:hidden}
+.stats div{border:0;border-radius:0;background:none;border-left:1px solid var(--line);padding:12px 14px}
+.stats div:first-child{border-left:0}
+.stats b{font:800 22px Manrope;color:var(--ink);display:flex;align-items:center;gap:6px}
+.stats div:nth-child(2) b{color:#4ade80}
+.live{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.25);display:inline-block}
+.stats span{font-size:12px}
+/* rows */
+.track{gap:10px;scrollbar-width:none}
+.c{flex:0 0 31%;max-width:180px;display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media(max-width:520px){.c{flex-basis:38%}}
+.c .p{aspect-ratio:3/4;border:0;border-radius:0;padding:8px;justify-content:flex-end;align-items:flex-start}
+.c .p::after{background:linear-gradient(transparent 70%,rgba(0,0,0,.6))}
+.ct{display:block;padding:8px 9px 10px}
+.ct h3{font:800 13px/1.3 Manrope;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.ct small{display:block;font-size:11px;margin-top:4px;color:var(--mute)}
+.ct small.nw{color:#4ade80;font-weight:700}
+.ref{border-style:solid;border-color:#3a3010;background:linear-gradient(90deg,#1a1608,#121212)}
+.ref .ic{background:#2a2410;color:var(--gold)}
+.ref .pill{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+</style>
 </head>
 <body>
 
@@ -89,7 +149,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .sample{color:var(--mute);font-size:12px;margin:0 0 4px}
 </style>
  <p class="sample">Жишээ контент: жинхэнэ драмууд холбогдсоны дараа гарна</p>
- <div class="hero" id="hero"></div>
+ <div class="hero" id="hero"></div><div class="dots" id="hdots" aria-hidden="true"></div>
 
 <style>
 .price{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;margin:18px 0;padding:20px;border-radius:20px;background:linear-gradient(110deg,#3d0c26,#1a0812);border:1px solid #5a1735}
@@ -105,9 +165,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .stats b{display:block;font:800 28px "Exo 2";color:var(--pink2)}
 .stats span{color:var(--mute);font-size:13px}
 </style>
- <section class="price" id="price"><div><b>Бүх драм, бүх анги</b><p>7 хоног 8,900₮ · 1 сар 15,900₮</p><small>1-р анги үнэгүй · QPay, дансаар төлөөд шууд үзнэ</small></div><button class="pill" data-buy>♛ Эрх авах</button></section>
+ <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p>7 хоног <em class="g">8,900₮</em> · 1 сар <em class="r">15,900₮</em></p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote">1-р анги үнэгүй · QPay-ээр төлөөд шууд үзнэ</p>
  <section class="genres"><div class="kick">СОНИРХЛООРОО</div><h2>Төрөл, сэдвээр үзэх</h2><div class="gr" id="genres"></div></section>
- <div class="stats"><div><b>94</b><span>сүүлийн 1 цагт үзсэн</span></div><div><b>+15</b><span>24 цагт нэмэгдсэн</span></div><div><b>+120</b><span>7 хоногт нэмэгдсэн</span></div></div>
+ <div class="stats"><div><b><i class="live"></i>94</b><span>сүүлийн 1 цагт үзсэн</span></div><div><b>+15</b><span>24 цагт нэмэгдсэн</span></div><div><b>+120</b><span>7 хоногт нэмэгдсэн</span></div></div>
 
 <style>
 .sec{margin:26px 0 8px}
@@ -256,9 +316,10 @@ const B=[["ИХ ҮЗЭЛТТЭЙ",""],["ОНЦГОЙ","ex"],["VIP","vip"]];
 document.getElementById('chips').innerHTML=["🎁 Үнэгүй","🎙 Дуу оруулга","Шинэ","Онцгой","Чансаа","VIP","Драма","Төрөл"].map((c,i)=>`<button class="pill${i?'':' on'}">${c}</button>`).join('');
 document.getElementById('genres').innerHTML=["Ази","Тэрбумтан","Дахин төрөлт","18+","Бодит амьдрал","Гэрлэсний дараах хайр","Өшөө авалт","Түүхэн","Бүх төрөл ›"].map(g=>`<button class="pill">${g}</button>`).join('');
 let ago,row;
-const render=()=>{document.getElementById('hero').innerHTML=T.slice(0,6).map((t,i)=>{const[b,c]=B[i%2];return`<div class="big"><a class="p" href="#watch-${T.indexOf(t)}" style="${pb(i)}"><span class="bd ${c}">${b}</span><h3>${t}</h3><span class="v">👁 ${views(i+3)} үзэлт</span><span class="pill watch">▶ Үзэх</span></a></div>`}).join('');
+const render=()=>{document.getElementById('hero').innerHTML=T.slice(0,6).map((t,i)=>{const[b,c]=B[i%2];return`<div class="big"><a class="p" href="#watch-${T.indexOf(t)}" style="${pb(i)}"><span class="bd ${c}">${b}</span><div class="hb"><span class="vw">👁 ${views(i+3)} үзэлт</span><h3>${t}</h3><span class="pill watch">Үзэх</span></div></a></div>`}).join('');
+const hd=document.getElementById('hdots');if(hd){const n=Math.min(6,T.length);hd.innerHTML=Array.from({length:n},(_,k)=>`<i${k?'':' class="on"'}></i>`).join('');const hs=document.getElementById('hero');hs.onscroll=()=>{const w=hs.firstElementChild?hs.firstElementChild.offsetWidth+14:1,k=Math.round(hs.scrollLeft/w);[...hd.children].forEach((d,j)=>d.classList.toggle('on',j===k))}}
 ago=["Өнөөдөр","Өчигдөр","Уржигдар","3 хоногийн өмнө","5 хоногийн өмнө"];
-row=(id,off)=>{document.getElementById(id).innerHTML=T.map((_,k)=>T[(k+off)%T.length]).slice(0,12).map((t,i)=>{const[b,c]=B[(i+off)%3];return`<div class="c"><a class="p" href="#watch-${T.indexOf(t)}" style="${pb(T.indexOf(t))}"><span class="bd ${c}">${b}</span><h3>${t}</h3></a><small>👁 ${views(i+off)} · ${ago[i%5]} нэмэгдсэн</small></div>`}).join('')};
+row=(id,off)=>{document.getElementById(id).innerHTML=T.map((_,k)=>T[(k+off)%T.length]).slice(0,12).map((t,i)=>{const[b,c]=B[(i+off)%3];return`<a class="c" href="#watch-${T.indexOf(t)}"><div class="p" style="${pb(T.indexOf(t))}"><span class="bd ${c}">${b}</span><span class="vw">👁 ${views(i+off)} үзэлт</span></div><div class="ct"><h3>${t}</h3><small class="${i%5<2?'nw':''}">${ago[i%5]} нэмэгдсэн</small></div></a>`}).join('')};
 row('r1',0);row('r2',5);row('r3',9);row('r4',13);
 document.getElementById('list').innerHTML=T.map((t,i)=>`<a class="li" href="#watch-${i}"><span class="n">${i+1}</span><span class="th" style="${pb(i)}"></span><span><b>${t}</b><small>👁 ${views(i+11)} үзэлт</small></span></a>`).join('');
 
