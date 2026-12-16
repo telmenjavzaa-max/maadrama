@@ -1,5 +1,5 @@
 // MaaDrama — QPay төлбөр
-// POST {action:"create", plan}        → нэхэмжлэх + QR (нэвтэрсэн хэрэглэгч)
+// POST {action:"create", plan, drama?} → нэхэмжлэх + QR (нэвтэрсэн хэрэглэгч); утга: багц — драм — утас
 // POST {action:"check", payment_id}   → төлөв шалгах
 // GET/POST ?callback=1&payment_id=... → QPay callback
 // GET ?ping=1                         → QPay холболт шалгах
@@ -105,8 +105,15 @@ Deno.serve(async (req: Request) => {
       const invoiceCode = Deno.env.get("QPAY_INVOICE_CODE")?.trim();
       if (!invoiceCode) throw new Error("QPAY_INVOICE_CODE тохируулаагүй байна");
       const amount = plan.amount as number;
-      const description = `MaaDrama — ${plan.title}`;
-      const [payment] = await db("payments", { method: "POST", body: JSON.stringify({ user_id: user.id, plan_code: code, amount }) });
+      // Аль драмаас авсан (заавал биш) ба худалдан авагч — банкны гүйлгээний утга, админд харагдана
+      const dramaId = Number.isInteger(Number(body.drama)) && Number(body.drama) > 0 ? Number(body.drama) : null;
+      let dramaTitle = "";
+      if (dramaId) { const [d] = await db(`dramas?id=eq.${dramaId}&select=title`); dramaTitle = (d?.title || "").replace(/\s+/g, " ").trim(); }
+      const phone = String(user.phone || "").replace(/\D/g, "").slice(-8);
+      const buyer = phone || String(user.email || "");
+      const memo = (s: string) => s.replace(/[^\p{L}\p{N} @._+\-—:]/gu, "").slice(0, 120);
+      const description = memo(`MaaDrama — ${plan.title}${dramaTitle ? ` — ${dramaTitle.slice(0, 40)}` : ""}${buyer ? ` — ${buyer}` : ""}`);
+      const [payment] = await db("payments", { method: "POST", body: JSON.stringify({ user_id: user.id, plan_code: code, amount, drama_id: dramaId, buyer: buyer || null }) });
       const inv = await qpay("/v2/invoice", {
         invoice_code: invoiceCode, sender_invoice_no: payment.id, invoice_receiver_code: "terminal",
         invoice_description: description, amount,

@@ -127,8 +127,15 @@ th{color:var(--mute);font-weight:600;font-size:12px}
   </section>
 
   <section id="t-pay" class="hide">
-   <h2>Төлбөр</h2>
-   <div class="card scroll"><table><thead><tr><th>Огноо</th><th>Багц</th><th>Дүн</th><th>Төлөв</th><th>Гүйлгээний утга</th></tr></thead><tbody id="pl"></tbody></table><p id="pempty" class="muted hide">Одоогоор төлбөр алга.</p></div>
+   <div class="row" style="justify-content:space-between;align-items:center"><h2>Төлбөр</h2>
+    <div class="row" style="gap:8px;align-items:center"><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ppaid" checked style="width:auto;min-height:0"> Зөвхөн төлөгдсөн</label><input id="pq" inputmode="tel" placeholder="Утас эсвэл имэйлээр хайх" style="width:230px"></div></div>
+   <p id="psum" class="muted" style="margin:4px 0 10px"></p>
+   <div class="card scroll"><table><thead><tr><th>Огноо</th><th>Утас / имэйл</th><th>Багц</th><th>Аль драмаас</th><th>Дүн</th><th>Төлөв</th><th>Төлсний дараа үзсэн</th><th>Буцаалт</th></tr></thead><tbody id="pl"></tbody></table><p id="pempty" class="muted hide">Төлбөр олдсонгүй.</p></div>
+   <p class="muted" style="font-size:13px">Буцаалтын журам: төлснөөс хойш 3-аас дээш кино (драм) үзсэн бол буцаалт хийхгүй. Мөрөн дээр дарж ямар анги хэдэн минут үзсэнийг харна.</p>
+   <dialog id="wd" style="max-width:560px;width:92vw;background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px">
+    <div class="row" style="justify-content:space-between;align-items:center"><b id="wdt"></b><button class="btn sm" id="wdx">Хаах</button></div>
+    <div class="scroll" style="max-height:60vh;margin-top:10px"><table><thead><tr><th>Драм</th><th>Анги</th><th>Минут</th><th>Сүүлд</th></tr></thead><tbody id="wdl"></tbody></table></div>
+   </dialog>
   </section>
  </div>
 </main>
@@ -262,9 +269,21 @@ async function loadUsers(){const {data,error}=await SB.rpc('admin_users',{_q:$('
   $('ul').innerHTML=data.map(u=>{const v=u.vip_until&&new Date(u.vip_until)>new Date();return`<tr><td>${esc(u.email||'—')}</td><td>${fmt(u.created_at)}</td><td>${fmt(u.last_sign_in_at)}</td><td>${v?`<span class="tag on">${fmt(u.vip_until)}</span>`:'—'}</td><td>${u.email?`<button class="btn sm" data-g="${esc(u.email)}">Эрх олгох</button>`:''}</td></tr>`}).join('')}
 $('ul').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('ve').value=b.dataset.g;document.querySelector('.tabs [data-t=vip]').click()};
 
-async function loadPays(){const {data,error}=await SB.from('payments').select('*').order('created_at',{ascending:false}).limit(200);if(error)return toast(error.message);
-  $('pempty').classList.toggle('hide',data.length>0);
-  $('pl').innerHTML=data.map(p=>`<tr><td>${fmt(p.created_at)}</td><td>${esc(p.plan_code)}</td><td>${(p.amount||0).toLocaleString('en-US')}₮</td><td><span class="tag ${p.status==='paid'?'on':''}">${esc(p.status)}</span></td><td>${esc(p.ref||'')}</td></tr>`).join('')}
+let pqT;$('pq').oninput=()=>{clearTimeout(pqT);pqT=setTimeout(loadPays,300)};$('ppaid').onchange=()=>loadPays();
+const NOREF=3;
+async function loadPays(){const {data,error}=await SB.rpc('admin_payments',{_q:$('pq').value.trim(),_lim:300});if(error)return toast(error.message);
+  const rows=$('ppaid').checked?data.filter(p=>p.status==='paid'):data;
+  $('pempty').classList.toggle('hide',rows.length>0);
+  const tot=rows.filter(p=>p.status==='paid').reduce((a,p)=>a+(p.amount||0),0);
+  $('psum').textContent=`${rows.length} гүйлгээ · төлөгдсөн нийт ${tot.toLocaleString('en-US')}₮`;
+  $('pl').innerHTML=rows.map(p=>{const no=(p.dramas_after||0)>NOREF;const paid=p.status==='paid';
+   return`<tr data-u="${esc(p.user_id||'')}" data-b="${esc(p.buyer||'')}" style="cursor:pointer"><td>${fmt(p.paid_at||p.created_at)}</td><td><b>${esc(p.buyer||'—')}</b></td><td>${esc(p.plan_title||'')}</td><td>${esc(p.drama_title||'—')}</td><td>${(p.amount||0).toLocaleString('en-US')}₮</td><td><span class="tag ${paid?'on':''}">${paid?'Төлөгдсөн':esc(p.status)}</span></td><td>${p.dramas_after||0} кино · ${p.eps_after||0} анги · ${p.minutes_after||0} мин</td><td>${paid?(no?'<span class="tag" style="background:#3a0d14;color:#fca5a5">Буцаалтгүй</span>':'<span class="tag on">Боломжтой</span>'):'—'}</td></tr>`}).join('')}
+$('pl').onclick=async e=>{const tr=e.target.closest('tr[data-u]');if(!tr||!tr.dataset.u)return;
+  const {data,error}=await SB.rpc('admin_user_watch',{_uid:tr.dataset.u});if(error)return toast(error.message);
+  $('wdt').textContent=(tr.dataset.b||'Хэрэглэгч')+' — үзсэн ангиуд';
+  $('wdl').innerHTML=data.length?data.map(w=>`<tr><td>${esc(w.drama_title)}</td><td>${w.episode_num}</td><td>${w.minutes}</td><td>${fmt(w.last_at)}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Одоогоор үзээгүй байна.</td></tr>';
+  $('wd').showModal()};
+$('wdx').onclick=()=>$('wd').close();
 }
 </script>
 </body>

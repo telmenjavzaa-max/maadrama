@@ -275,15 +275,17 @@ const SYN=["Гэрээгээр гэрлэсэн хоёр хүний хоорон
 const emb=u=>{let m;u=String(u||'').trim();if(m=u.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i))u=m[1];u=u.replace(/&amp;/g,'&');
  if(m=u.match(/(?:iframe|player)\.mediadelivery\.net\/(?:embed|play)\/(\d+)\/([0-9a-f-]{36})/i))return{f:`https://player.mediadelivery.net/embed/${m[1]}/${m[2]}?autoplay=true&preload=true&responsive=true`};if(m=u.match(/kinescope\.io\/(?:embed\/)?([\w-]+)/))return{f:'https://kinescope.io/embed/'+m[1]+'?autoplay=1'};if(m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/))return{f:'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&playsinline=1'};if(/\.(mp4|webm|m3u8)(\?|$)/i.test(u))return{v:u};return{f:u}};
 let ptok=0;
-const play=async e=>{cur.e=e;const pl=document.getElementById('pl'),pg=document.getElementById('pbg');pl.classList.remove('vid');pg.innerHTML='';pg.style.cssText=pb(cur.d);
+const play=async e=>{cur.e=e;wEp=null;const pl=document.getElementById('pl'),pg=document.getElementById('pbg');pl.classList.remove('vid');pg.innerHTML='';pg.style.cssText=pb(cur.d);
  let lockd=e>1;
  if(LIVE){const d=LIVE[cur.d],ep=d.eps[e-1],nf=d.eps.filter(x=>!x.is_free).length,tk=++ptok;lockd=false;
   if(ep){const r=SB?await SB.from('episode_videos').select('video_url').eq('episode_id',ep.id).maybeSingle():{data:null};if(tk!==ptok)return;
-   if(r.data&&r.data.video_url){const v=emb(r.data.video_url);pg.style.cssText='background:#000';pg.innerHTML=v.v?`<video src="${encodeURI(v.v)}" controls autoplay playsinline style="width:100%;height:100%"></video>`:`<iframe src="${encodeURI(v.f)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`;pl.classList.add('vid')}
+   if(r.data&&r.data.video_url){const v=emb(r.data.video_url);pg.style.cssText='background:#000';pg.innerHTML=v.v?`<video src="${encodeURI(v.v)}" controls autoplay playsinline style="width:100%;height:100%"></video>`:`<iframe src="${encodeURI(v.f)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`;pl.classList.add('vid');wEp=ep.id;logW(0)}
    else if(!ep.is_free)lockd=true;}
   document.getElementById('lp').textContent=(d.eps.length-nf)+' анги үнэгүй. Үлдсэн '+nf+' ангийг эрх авч үзнэ.'}
  else document.getElementById('lp').textContent='1-р анги үнэгүй. Үлдсэн '+(cur.n-1)+' ангийг эрх авч үзнэ.';
  pl.classList.toggle('locked',lockd);document.getElementById('lt').textContent=e+'-р анги түгжээтэй';document.getElementById('ec').textContent=e+'-р анги';document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.e===e))};
+let wEp=null;const logW=s=>{if(SB&&me&&wEp)SB.rpc('log_watch',{_ep:wEp,_sec:s}).then(()=>{},()=>{})};
+setInterval(()=>{if(wEp&&document.visibilityState==='visible'&&document.body.classList.contains('w')&&document.getElementById('pl').classList.contains('vid'))logW(30)},30000);
 const openW=i=>{cur={d:i,e:1,n:LIVE?LIVE[i].eps.length:30+(i*7)%40};track('ViewContent',{content_name:T[i]||'',content_type:'video'});document.body.classList.add('w');document.getElementById('wt').textContent=T[i];document.getElementById('wv').textContent=views(i+11);document.getElementById('pbg').style.cssText=pb(i);document.getElementById('en').textContent=cur.n;document.getElementById('syn').textContent=LIVE?(LIVE[i].synopsis||''):SYN[i%3];document.getElementById('eps').innerHTML=Array.from({length:cur.n},(_,k)=>{const lk=LIVE?!LIVE[i].eps[k].is_free:k>0;return`<button class="ep" data-e="${k+1}" aria-label="${k+1}-р анги">${k+1}${lk?'<span class="cr" aria-hidden="true">♛</span>':''}</button>`}).join('');play(1);scrollTo(0,0)};
 document.getElementById('eps').addEventListener('click',e=>{const b=e.target.closest('.ep');if(b){play(+b.dataset.e);document.getElementById('pl').scrollIntoView({behavior:'smooth',block:'center'})}});
 document.getElementById('ep1').addEventListener('click',()=>play(1));
@@ -331,16 +333,17 @@ loadLive();
 const bd=document.getElementById('buy'),bn=document.getElementById('bn');let poll=null;
 const stopPoll=()=>{if(poll){clearInterval(poll);poll=null}};bd.addEventListener('close',stopPoll);
 const step=n=>['b1','b2','b3'].forEach((x,i)=>document.getElementById(x).hidden=i!==n-1);
-const openBuy=async()=>{if(!me){ln.textContent='Эрх авахын тулд эхлээд нэвтэрнэ үү.';dlg.showModal();return}
+let buyDrama=null;
+const openBuy=async()=>{buyDrama=LIVE&&document.body.classList.contains('w')&&LIVE[cur.d]?LIVE[cur.d].id:null;if(!me){ln.textContent='Эрх авахын тулд эхлээд нэвтэрнэ үү.';dlg.showModal();return}
  if(dlg.open)dlg.close();bn.textContent='';step(1);bd.showModal();
  const{data,error}=await SB.from('plans').select('code,title,amount,days').eq('active',true).order('sort');
  if(error){bn.textContent='Алдаа: '+error.message;return}
  document.getElementById('plans').innerHTML=data.map(p=>`<button data-plan="${p.code}">${p.title}<span>${p.amount.toLocaleString('en-US')}₮</span></button>`).join('')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-buy]')){e.preventDefault();openBuy()}});
 document.getElementById('plans').addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b)return;const amt=parseInt((b.querySelector('span')||b).textContent.replace(/\D/g,''))||0;track('InitiateCheckout',{value:amt,currency:'MNT',content_name:b.dataset.plan});bn.textContent='Нэхэмжлэх үүсгэж байна…';
- const{data,error}=await SB.functions.invoke('qpay',{body:{action:'create',plan:b.dataset.plan}});
+ const{data,error}=await SB.functions.invoke('qpay',{body:{action:'create',plan:b.dataset.plan,drama:buyDrama}});
  if(error||!data||data.error){let m=data&&data.error;if(!m&&error&&error.context){try{m=(await error.context.json()).error}catch(_){}}bn.textContent='Төлбөр үүсгэж чадсангүй. '+(m||'Дахин оролдоно уу.');return}
- bn.textContent='';step(2);document.getElementById('bt').textContent=data.description.replace('MaaDrama — ','');document.getElementById('bamt').textContent=data.amount.toLocaleString('en-US')+'₮';
+ bn.textContent='';step(2);document.getElementById('bt').textContent=(b.firstChild&&b.firstChild.textContent||'').trim()||data.description.replace('MaaDrama — ','');document.getElementById('bamt').textContent=data.amount.toLocaleString('en-US')+'₮';
  document.getElementById('bqr').src=data.qr_image?'data:image/png;base64,'+data.qr_image:'';
  document.getElementById('banks').innerHTML=(data.urls||[]).map(u=>`<a href="${encodeURI(u.link||'#')}" rel="noopener"><img src="${encodeURI(u.logo||'')}" alt="">${(u.name||'').replace(/[<>&"]/g,'')}</a>`).join('');
  const id=data.payment_id;let k=0;stopPoll();
