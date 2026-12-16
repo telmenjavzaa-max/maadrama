@@ -234,7 +234,7 @@ dialog .pill{width:100%;margin-top:12px;border-radius:14px}
 .cl{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px}
 </style>
 <dialog id="login"><button class="cl" data-close aria-label="Хаах">×</button><div id="lgin"><h2>Нэвтрэх</h2><p>Утасны дугаар эсвэл Google акаунтаараа нэвтэрнэ үү.</p>
- <form id="lf"><label class="f"><span style="color:var(--mute)">+976</span><input inputmode="numeric" maxlength="8" placeholder="99112233" aria-label="Утасны дугаар"></label><button class="pill pk" type="submit">SMS код авах</button></form>
+ <form id="lf"><label class="f"><span style="color:var(--mute)">+976</span><input id="ph" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="99112233" aria-label="Утасны дугаар"></label><button class="pill pk" type="submit" id="phb">SMS код авах</button></form><form id="of" hidden><p style="margin:0 0 8px;color:var(--mute);font-size:14px" id="ofm"></p><label class="f"><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 оронтой код" aria-label="SMS код"></label><button class="pill pk" type="submit" id="otb">Нэвтрэх</button><button class="pill" type="button" id="otx" style="margin-top:8px">Дугаар солих</button></form>
  <div class="or">эсвэл</div><button class="pill" id="g">Google-ээр нэвтрэх</button></div><div id="acct" hidden><h2>Миний бүртгэл</h2><p><b id="an"></b><br><span id="ae" style="color:var(--mute)"></span></p><p id="avip" style="font-weight:700"></p><button class="pill" data-buy style="margin-bottom:10px">♛ Эрх авах / сунгах</button><br><button class="pill" id="lo">Гарах</button></div><div id="ln" role="status"></div></dialog>
 <dialog id="buy"><button class="cl" data-close aria-label="Хаах">×</button>
  <div id="b1"><h2>Эрх авах</h2><p>Бүх драмын бүх ангийг хязгааргүй үзнэ.</p><div id="plans" class="plans"></div></div>
@@ -287,14 +287,26 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 const dlg=document.getElementById('login'),ln=document.getElementById('ln');
 document.addEventListener('click',e=>{if(e.target.closest('[data-open]')){e.preventDefault();ln.textContent='';dlg.showModal()}if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
 const demo=()=>{ln.textContent='Демо хувилбар: нэвтрэлт, төлбөр удахгүй холбогдоно.'};
-document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();ln.textContent='SMS нэвтрэлт удахгүй нээгдэнэ. Одоохондоо Google-ээр нэвтэрнэ үү.'});
+let phNum='';
+document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();if(!SB)return;const v=document.getElementById('ph').value.replace(/\D/g,'');
+ if(!/^[6-9]\d{7}$/.test(v)){ln.textContent='8 оронтой утасны дугаараа зөв оруулна уу.';return}
+ const b=document.getElementById('phb');b.disabled=true;ln.textContent='Код илгээж байна…';
+ const{error}=await SB.auth.signInWithOtp({phone:'+976'+v});b.disabled=false;
+ if(error){ln.textContent=/rate|seconds/i.test(error.message)?'Түр хүлээгээд дахин оролдоно уу.':'Код илгээж чадсангүй: '+error.message;return}
+ phNum=v;ln.textContent='';document.getElementById('lf').hidden=true;document.getElementById('of').hidden=false;document.getElementById('ofm').textContent=v+' дугаарт SMS код илгээлээ.';document.getElementById('otp').focus()});
+document.getElementById('of').addEventListener('submit',async e=>{e.preventDefault();const t=document.getElementById('otp').value.replace(/\D/g,'');if(t.length<4){ln.textContent='Кодоо оруулна уу.';return}
+ const b=document.getElementById('otb');b.disabled=true;ln.textContent='Шалгаж байна…';
+ const{error}=await SB.auth.verifyOtp({phone:'+976'+phNum,token:t,type:'sms'});b.disabled=false;
+ if(error){ln.textContent='Код буруу эсвэл хугацаа нь дууссан байна.';return}
+ ln.textContent='';document.getElementById('otp').value='';document.getElementById('of').hidden=true;document.getElementById('lf').hidden=false;dlg.close()});
+document.getElementById('otx').addEventListener('click',()=>{document.getElementById('of').hidden=true;document.getElementById('lf').hidden=false;ln.textContent=''});
 const SB=window.supabase?supabase.createClient('https://txpvlutsxjdyrlsshlhy.supabase.co','sb_publishable_KorB4lqVADiKeLtp21hR-w_l8Dso4HT'):null;
 let me=null;
-const paint=()=>{const md=me?me.user_metadata||{}:{},nm=me?(md.full_name||md.name||me.email||'').split(' ')[0]:'Нэвтрэх';
+const paint=()=>{const md=me?me.user_metadata||{}:{},nm=me?((md.full_name||md.name||me.email||'').split(' ')[0]||(me.phone?'••'+me.phone.slice(-4):'Би')):'Нэвтрэх';
  document.querySelectorAll('.login span,.tl span').forEach(x=>x.textContent=nm);
  document.querySelectorAll('.pill.login').forEach(b=>{let im=b.querySelector('img.av');if(me&&md.avatar_url){if(!im){im=document.createElement('img');im.className='av';im.alt='';im.referrerPolicy='no-referrer';b.prepend(im)}im.src=md.avatar_url;b.querySelector('svg').style.display='none'}else{if(im)im.remove();b.querySelector('svg').style.display=''}});
  document.getElementById('lgin').hidden=!!me;document.getElementById('acct').hidden=!me;
- if(me){document.getElementById('an').textContent=md.full_name||md.name||'';document.getElementById('ae').textContent=me.email||'';
+ if(me){document.getElementById('an').textContent=md.full_name||md.name||'';document.getElementById('ae').textContent=me.email||(me.phone?'+'+me.phone:'');
   SB.rpc('vip_until').then(({data})=>{const v=data&&new Date(data)>new Date();document.getElementById('avip').textContent=v?'♛ VIP: '+new Date(data).toLocaleDateString('mn-MN')+' хүртэл':'Эрх байхгүй'})}};
 if(SB)SB.auth.onAuthStateChange((ev,ss)=>{const was=me&&me.id;me=ss?ss.user:null;paint();if(LIVE&&document.body.classList.contains('w')&&(me&&me.id)!==was)play(cur.e);if(ev==='SIGNED_IN'&&location.hash.includes('access_token'))history.replaceState(null,'',location.pathname)});
 document.getElementById('g').addEventListener('click',async()=>{if(!SB)return demo();ln.textContent='Google руу шилжиж байна…';const{error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error)ln.textContent='Алдаа гарлаа: '+error.message});
