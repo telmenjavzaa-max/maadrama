@@ -61,7 +61,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
  <div id="s-load" class="center">Ачаалж байна…</div>
 
  <div id="s-app" class="hide">
-  <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button></div>
+  <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="pl">Багцууд</button><button data-t="gn">Төрлүүд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button></div>
 
   <section id="t-dr">
    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Драмууд</h2><button class="btn pk" id="new">+ Шинэ драм</button></div>
@@ -77,7 +77,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
       <label style="grid-column:1/-1">Нэр *<input id="f-title" required></label>
       <label style="grid-column:1/-1">Постерын холбоос (эсвэл зураг оруулна)<input id="f-poster" type="url" placeholder="https://..."></label>
       <label style="grid-column:1/-1">Товч агуулга<textarea id="f-syn"></textarea></label>
-      <label>Төрлүүд (таслалаар)<input id="f-genres" placeholder="Хайр дурлал, Тэрбумтан"></label>
+      <label>Төрлүүд (таслалаар)<input id="f-genres" placeholder="Хайр дурлал, Тэрбумтан"><small class="muted" id="gsug" style="display:block;margin-top:4px"></small></label>
       <label>Тэмдэг<select id="f-badge"><option value="">—</option><option>ИХ ҮЗЭЛТТЭЙ</option><option>ОНЦГОЙ</option><option>VIP</option><option>ШИНЭ</option></select></label>
       <label>Эрэмбэ (бага нь эхэнд)<input id="f-sort" type="number" value="0"></label>
       <div style="display:grid;gap:8px;align-content:end">
@@ -97,6 +97,18 @@ th{color:var(--mute);font-weight:600;font-size:12px}
     <div class="scroll"><table><thead><tr><th>#</th><th>Үнэгүй</th><th style="width:60%">Видео холбоос</th><th></th></tr></thead><tbody id="el"></tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="btn pk" id="esave">Ангиудыг хадгалах</button><span id="emsg" class="muted"></span></div>
    </div>
+  </section>
+
+  <section id="t-pl" class="hide">
+   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Багцууд</h2><button class="btn pk" id="pnew">+ Шинэ багц</button></div>
+   <p class="muted" style="font-size:13px">Сайтын "Эрх авах" цонхонд идэвхтэй багцууд эрэмбээрээ гарна. Нүүрний үнийн хэсэгт эхний 2 багц харагдана. "Зөвхөн админ" сонговол зөвхөн админд харагдана (туршилтад).</p>
+   <div class="card scroll"><table><thead><tr><th>Нэр</th><th>Үнэ (₮)</th><th>Хоног</th><th>Эрэмбэ</th><th>Идэвхтэй</th><th>Зөвхөн админ</th><th></th></tr></thead><tbody id="pll"></tbody></table></div>
+  </section>
+
+  <section id="t-gn" class="hide">
+   <h2>Төрлүүд</h2>
+   <p class="muted" style="font-size:13px">Драм бүрийн төрлийг "Драмууд → Засах" хэсгээс нэмнэ. Энд бүх драмаас нэг дор нэрийг нь өөрчлөх эсвэл хасна. Сайтын "Төрөл, сэдвээр үзэх" хэсэгт нийтэлсэн драмуудын төрлүүд автоматаар гарна.</p>
+   <div class="card scroll"><table><thead><tr><th>Төрөл</th><th>Драм</th><th></th></tr></thead><tbody id="gnl"></tbody></table><p id="gnempty" class="muted hide">Одоогоор төрөл алга.</p></div>
   </section>
 
   <section id="t-vip" class="hide">
@@ -148,8 +160,8 @@ let booted=false;
 SB.auth.onAuthStateChange((ev,s)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(ev==='SIGNED_IN'&&booted)return;booted=true;if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);boot(s)}});
 
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['dr','vip','us','pay'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));$('t-ed').classList.add('hide');
-  if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays()};
+  ['dr','pl','gn','vip','us','pay'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));$('t-ed').classList.add('hide');
+  if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='pl')loadPlans();if(b.dataset.t==='gn')loadGenres();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays()};
 
 async function loadDramas(){
   const {data,error}=await SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false});
@@ -167,12 +179,13 @@ async function openEd(id){
   if(id){const r=await SB.from('dramas').select('*').eq('id',id).single();if(r.error)return toast(r.error.message);d=r.data;cur=d}
   $('edh').textContent=id?'Драм засах':'Шинэ драм';
   $('f-title').value=d.title;$('f-syn').value=d.synopsis||'';$('f-poster').value=d.poster_url||'';$('pv').src=d.poster_url||'';
-  $('f-genres').value=(d.genres||[]).join(', ');$('f-badge').value=d.badge||'';$('f-sort').value=d.sort||0;
+  $('f-genres').value=(d.genres||[]).join(', ');allGenres().then(({m})=>{const ks=Object.keys(m);$('gsug').innerHTML=ks.length?'Байгаа төрлүүд: '+ks.map(g=>`<a href="#" data-add="${esc(g)}" style="color:var(--pink);margin-right:8px">${esc(g)}</a>`).join(''):''});$('f-badge').value=d.badge||'';$('f-sort').value=d.sort||0;
   $('f-pub').checked=d.published;$('f-feat').checked=d.featured;$('f-dub').checked=d.dubbed;
   $('del').classList.toggle('hide',!id);$('epcard').classList.toggle('hide',!id);
   if(id)loadEps();
   scrollTo(0,0);
 }
+$('gsug').onclick=e=>{const a=e.target.closest('[data-add]');if(!a)return;e.preventDefault();const cur=$('f-genres').value.split(',').map(x=>x.trim()).filter(Boolean);if(!cur.includes(a.dataset.add))cur.push(a.dataset.add);$('f-genres').value=cur.join(', ')};
 $('f-poster').oninput=()=>$('pv').src=$('f-poster').value;
 $('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('smsg').textContent='Постер оруулж байна…';
   const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=`${crypto.randomUUID()}.${ext}`;
@@ -218,6 +231,27 @@ $('esave').onclick=async()=>{$('esave').disabled=true;$('emsg').textContent='Х�
   if(ups.length){const r=await SB.from('episode_videos').upsert(ups);if(r.error)err=r.error}
   if(dels.length){const r=await SB.from('episode_videos').delete().in('episode_id',dels);if(r.error)err=r.error}
   $('esave').disabled=false;$('emsg').textContent=err?'Алдаа: '+err.message:'Хадгаллаа ✓';if(!err)loadEps()};
+
+
+// ---------- Багцууд ----------
+const prow=p=>`<tr data-id="${p.id||''}"><td><input class="pt" value="${esc(p.title)}" style="min-width:120px"></td><td><input class="pa" type="number" min="0" value="${p.amount}" style="width:100px"></td><td><input class="pd" type="number" min="1" value="${p.days}" style="width:70px"></td><td><input class="ps" type="number" value="${p.sort}" style="width:60px"></td><td><input type="checkbox" class="pact" ${p.active?'checked':''}></td><td><input type="checkbox" class="pad" ${p.admin_only?'checked':''}></td><td class="row" style="flex-wrap:nowrap"><button class="btn sm pk" data-ps>Хадгалах</button>${p.id?`<button class="btn sm del" data-pd>Устгах</button>`:''}</td></tr>`;
+async function loadPlans(){const {data,error}=await SB.from('plans').select('*').order('sort');if(error)return toast(error.message);$('pll').innerHTML=data.map(prow).join('')}
+$('pnew').onclick=()=>{$('pll').insertAdjacentHTML('beforeend',prow({title:'',amount:0,days:30,sort:10,active:true,admin_only:false}));$('pll').lastElementChild.querySelector('.pt').focus()};
+$('pll').onclick=async e=>{const tr=e.target.closest('tr');if(!tr)return;const id=+tr.dataset.id||null;
+ if(e.target.closest('[data-ps]')){const row={title:tr.querySelector('.pt').value.trim(),amount:Math.max(0,parseInt(tr.querySelector('.pa').value)||0),days:Math.max(1,parseInt(tr.querySelector('.pd').value)||1),sort:parseInt(tr.querySelector('.ps').value)||0,active:tr.querySelector('.pact').checked,admin_only:tr.querySelector('.pad').checked};
+  if(!row.title||!row.amount)return toast('Нэр, үнээ оруулна уу');
+  const r=id?await SB.from('plans').update(row).eq('id',id):await SB.from('plans').insert({...row,code:'p'+Date.now().toString(36)});
+  if(r.error)return toast(r.error.message);toast('Багц хадгаллаа');loadPlans()}
+ if(e.target.closest('[data-pd]')&&id){if(!confirm('Энэ багцыг устгах уу? Хуучин төлбөрүүдийн түүх хэвээр үлдэнэ.'))return;const r=await SB.from('plans').delete().eq('id',id);if(r.error)return toast(r.error.message);toast('Устгалаа');loadPlans()}};
+
+// ---------- Төрлүүд ----------
+async function allGenres(){const {data}=await SB.from('dramas').select('id,genres');const m={};(data||[]).forEach(d=>(d.genres||[]).forEach(g=>{(m[g]=m[g]||[]).push(d)}));return {m,data:data||[]}}
+async function loadGenres(){const {m}=await allGenres();const ks=Object.keys(m).sort((a,b)=>m[b].length-m[a].length);$('gnempty').classList.toggle('hide',ks.length>0);
+ $('gnl').innerHTML=ks.map(g=>`<tr data-g="${esc(g)}"><td><input class="gn" value="${esc(g)}"></td><td>${m[g].length}</td><td class="row" style="flex-wrap:nowrap"><button class="btn sm" data-gr>Нэр солих</button><button class="btn sm del" data-gx>Хасах</button></td></tr>`).join('')}
+$('gnl').onclick=async e=>{const tr=e.target.closest('tr');if(!tr)return;const old=tr.dataset.g;const rn=e.target.closest('[data-gr]'),rx=e.target.closest('[data-gx]');if(!rn&&!rx)return;
+ const nw=rn?tr.querySelector('.gn').value.trim():null;if(rn&&(!nw||nw===old))return;if(rx&&!confirm(`"${old}" төрлийг бүх драмаас хасах уу?`))return;
+ const {m}=await allGenres();let err=null;for(const d of (m[old]||[])){let g=(d.genres||[]).filter(x=>x!==old);if(nw&&!g.includes(nw))g.push(nw);const r=await SB.from('dramas').update({genres:g}).eq('id',d.id);if(r.error)err=r.error}
+ toast(err?err.message:(rn?'Нэр солигдлоо':'Хаслаа'));loadGenres()};
 
 $('vg').onclick=async()=>{const em=$('ve').value.trim();if(!em)return;$('vg').disabled=true;
   const {data,error}=await SB.rpc('admin_grant_vip',{_email:em,_days:+$('vd').value});$('vg').disabled=false;

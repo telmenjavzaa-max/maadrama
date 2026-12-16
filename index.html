@@ -105,9 +105,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .stats b{display:block;font:800 28px "Exo 2";color:var(--pink2)}
 .stats span{color:var(--mute);font-size:13px}
 </style>
- <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p>7 хоног <em class="g">8,900₮</em> · 1 сар <em class="r">15,900₮</em></p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote">1-р анги үнэгүй · QPay-ээр төлөөд шууд үзнэ</p>
- <section class="genres"><div class="kick">СОНИРХЛООРОО</div><h2>Төрөл, сэдвээр үзэх</h2><div class="gr" id="genres"></div></section>
- <div class="stats"><div><b><i class="live"></i>94</b><span>сүүлийн 1 цагт үзсэн</span></div><div><b>+15</b><span>24 цагт нэмэгдсэн</span></div><div><b>+120</b><span>7 хоногт нэмэгдсэн</span></div></div>
+ <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p id="ptx">7 хоног <em class="g">8,900₮</em> · 1 сар <em class="r">15,900₮</em></p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote">1-р анги үнэгүй · QPay-ээр төлөөд шууд үзнэ</p>
+ <section class="genres"><div class="kick">СОНИРХЛООРОО</div><h2>Төрөл, сэдвээр үзэх</h2><div class="gr" id="genres"></div><div class="track hide" id="rg" style="margin-top:12px"></div></section>
 
 <style>
 .sec{margin:26px 0 8px}
@@ -254,7 +253,7 @@ const pb=i=>{const b=pal[i%pal.length][1];const u=LIVE?LIVE[i]&&LIVE[i].poster_u
 const views=i=>((i*7919)%17000+300).toLocaleString('en-US');
 const B=[["ИХ ҮЗЭЛТТЭЙ",""],["ОНЦГОЙ","ex"],["VIP","vip"]];
 document.getElementById('chips').innerHTML=["🎁 Үнэгүй","🎙 Дуу оруулга","Шинэ","Онцгой","Чансаа","VIP","Драма","Төрөл"].map((c,i)=>`<button class="pill${i?'':' on'}">${c}</button>`).join('');
-document.getElementById('genres').innerHTML=["Ази","Тэрбумтан","Дахин төрөлт","18+","Бодит амьдрал","Гэрлэсний дараах хайр","Өшөө авалт","Түүхэн","Бүх төрөл ›"].map(g=>`<button class="pill">${g}</button>`).join('');
+document.getElementById('genres').innerHTML=["Ази","Тэрбумтан","Дахин төрөлт","Бодит амьдрал","Гэрлэсний дараах хайр","Өшөө авалт","Түүхэн"].map(g=>`<button class="pill" data-g="${g}">${g}</button>`).join('');
 let ago,row;
 const render=()=>{document.getElementById('hero').innerHTML=T.slice(0,6).map((t,i)=>{const[b,c]=B[i%2];return`<div class="big"><a class="p" href="#watch-${T.indexOf(t)}" style="${pb(i)}"><span class="bd ${c}">${b}</span><div class="hb"><span class="vw">👁 ${views(i+3)} үзэлт</span><h3>${t}</h3><span class="pill watch">Үзэх</span></div></a></div>`}).join('');
 const hd=document.getElementById('hdots');if(hd){const n=Math.min(6,T.length);hd.innerHTML=Array.from({length:n},(_,k)=>`<i${k?'':' class="on"'}></i>`).join('');const hs=document.getElementById('hero');if(innerWidth<=700&&hs.children[1])requestAnimationFrame(()=>{hs.scrollLeft=hs.children[1].offsetLeft-(hs.clientWidth-hs.children[1].offsetWidth)/2});hs.onscroll=()=>{const w=hs.firstElementChild?hs.firstElementChild.offsetWidth+12:1,k=Math.round(hs.scrollLeft/w);[...hd.children].forEach((d,j)=>d.classList.toggle('on',j===k))}}
@@ -313,9 +312,15 @@ const paint=()=>{const md=me?me.user_metadata||{}:{},nm=me?((md.full_name||md.na
   SB.rpc('vip_until').then(({data})=>{const v=data&&new Date(data)>new Date();document.getElementById('avip').textContent=v?'♛ VIP: '+new Date(data).toLocaleDateString('mn-MN')+' хүртэл':'Эрх байхгүй'})}};
 if(SB)SB.auth.onAuthStateChange((ev,ss)=>{const was=me&&me.id;me=ss?ss.user:null;paint();if(LIVE&&document.body.classList.contains('w')&&(me&&me.id)!==was)play(cur.e);if(ev==='SIGNED_IN'&&location.hash.includes('access_token'))history.replaceState(null,'',location.pathname)});
 document.getElementById('g').addEventListener('click',async()=>{if(!SB)return demo();ln.textContent='Google руу шилжиж байна…';const{error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error)ln.textContent='Алдаа гарлаа: '+error.message});
-const loadLive=async()=>{if(!SB)return;const{data,error}=await SB.from('dramas').select('id,title,synopsis,poster_url,badge,featured,views,sort,episodes(id,num,is_free)').eq('published',true).order('featured',{ascending:false}).order('sort').order('id',{ascending:false});
+const card=(d,i)=>`<a class="c" href="#watch-${i}"><div class="p" style="${pb(i)}">${d.badge?`<span class="bd">${d.badge}</span>`:''}</div><div class="ct"><h3>${(d.title||'').replace(/[<>&]/g,'')}</h3><small>${d.eps.length} анги</small></div></a>`;
+const paintGenres=()=>{if(!LIVE)return;const set=[];LIVE.forEach(d=>(d.genres||[]).forEach(g=>{if(!set.includes(g))set.push(g)}));const el=document.getElementById('genres');el.closest('.genres').hidden=!set.length;el.innerHTML=set.map(g=>`<button class="pill" data-g="${g.replace(/"/g,'&quot;')}">${g.replace(/[<>&]/g,'')}</button>`).join('');document.getElementById('rg').classList.add('hide')};
+document.getElementById('genres').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||!LIVE)return;const on=b.classList.toggle('on');[...b.parentNode.children].forEach(x=>x!==b&&x.classList.remove('on'));const rg=document.getElementById('rg');if(!on){rg.classList.add('hide');return}
+ rg.innerHTML=LIVE.map((d,i)=>[d,i]).filter(([d])=>(d.genres||[]).includes(b.dataset.g)).map(([d,i])=>card(d,i)).join('');rg.classList.remove('hide')});
+const loadPrice=async()=>{if(!SB)return;const{data}=await SB.from('plans').select('title,amount,sort').eq('active',true).eq('admin_only',false).order('sort').limit(2);if(!data||!data.length)return;const f=n=>n.toLocaleString('en-US')+'₮';document.getElementById('ptx').innerHTML=data.map((p,k)=>`${p.title.replace(/[<>&]/g,'')} <em class="${k?'r':'g'}">${f(p.amount)}</em>`).join(' · ')};
+loadPrice();
+const loadLive=async()=>{if(!SB)return;const{data,error}=await SB.from('dramas').select('id,title,synopsis,poster_url,badge,featured,views,sort,genres,episodes(id,num,is_free)').eq('published',true).order('featured',{ascending:false}).order('sort').order('id',{ascending:false});
  if(error||!data||!data.length)return;data.forEach(d=>d.eps=(d.episodes||[]).sort((a,b)=>a.num-b.num));LIVE=data;T.length=0;data.forEach(d=>T.push(d.title));
- const sm=document.querySelector('.sample');if(sm)sm.remove();render();route()};
+ const sm=document.querySelector('.sample');if(sm)sm.remove();render();paintGenres();route()};
 loadLive();
 const bd=document.getElementById('buy'),bn=document.getElementById('bn');let poll=null;
 const stopPoll=()=>{if(poll){clearInterval(poll);poll=null}};bd.addEventListener('close',stopPoll);
@@ -379,7 +384,7 @@ h1,h2,h3{font-family:Manrope,system-ui,sans-serif;font-weight:800}
 .genres{margin-top:24px}
 .gr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
 .gr>*{flex:0 0 auto;background:var(--s1);border-color:var(--line)}
-.gr>*:first-child{background:#3a0d1f;border-color:#7a1a42;color:#ffd0e4}
+.gr>.on{background:#3a0d1f;border-color:#7a1a42;color:#ffd0e4}.hide{display:none!important}
 /* stats */
 .stats{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--s1);overflow:hidden}
 .stats div{border:0;border-radius:0;background:none;border-left:1px solid var(--line);padding:12px 14px}
