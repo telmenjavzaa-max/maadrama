@@ -29,6 +29,12 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:in
 .wt{color:var(--mute);font-size:13px;text-align:center}
 #bn{color:#ff8a9a;margin-top:8px;font-size:14px}
 </style>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1885974345892831');fbq('track','PageView');
+window.track=(ev,p,o)=>{try{fbq('track',ev,p||{},o||{})}catch(e){}};
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1885974345892831&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 
@@ -278,7 +284,7 @@ const play=async e=>{cur.e=e;const pl=document.getElementById('pl'),pg=document.
   document.getElementById('lp').textContent=(d.eps.length-nf)+' анги үнэгүй. Үлдсэн '+nf+' ангийг эрх авч үзнэ.'}
  else document.getElementById('lp').textContent='1-р анги үнэгүй. Үлдсэн '+(cur.n-1)+' ангийг эрх авч үзнэ.';
  pl.classList.toggle('locked',lockd);document.getElementById('lt').textContent=e+'-р анги түгжээтэй';document.getElementById('ec').textContent=e+'-р анги';document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.e===e))};
-const openW=i=>{cur={d:i,e:1,n:LIVE?LIVE[i].eps.length:30+(i*7)%40};document.body.classList.add('w');document.getElementById('wt').textContent=T[i];document.getElementById('wv').textContent=views(i+11);document.getElementById('pbg').style.cssText=pb(i);document.getElementById('en').textContent=cur.n;document.getElementById('syn').textContent=LIVE?(LIVE[i].synopsis||''):SYN[i%3];document.getElementById('eps').innerHTML=Array.from({length:cur.n},(_,k)=>{const lk=LIVE?!LIVE[i].eps[k].is_free:k>0;return`<button class="ep" data-e="${k+1}" aria-label="${k+1}-р анги">${k+1}${lk?'<span class="cr" aria-hidden="true">♛</span>':''}</button>`}).join('');play(1);scrollTo(0,0)};
+const openW=i=>{cur={d:i,e:1,n:LIVE?LIVE[i].eps.length:30+(i*7)%40};track('ViewContent',{content_name:T[i]||'',content_type:'video'});document.body.classList.add('w');document.getElementById('wt').textContent=T[i];document.getElementById('wv').textContent=views(i+11);document.getElementById('pbg').style.cssText=pb(i);document.getElementById('en').textContent=cur.n;document.getElementById('syn').textContent=LIVE?(LIVE[i].synopsis||''):SYN[i%3];document.getElementById('eps').innerHTML=Array.from({length:cur.n},(_,k)=>{const lk=LIVE?!LIVE[i].eps[k].is_free:k>0;return`<button class="ep" data-e="${k+1}" aria-label="${k+1}-р анги">${k+1}${lk?'<span class="cr" aria-hidden="true">♛</span>':''}</button>`}).join('');play(1);scrollTo(0,0)};
 document.getElementById('eps').addEventListener('click',e=>{const b=e.target.closest('.ep');if(b){play(+b.dataset.e);document.getElementById('pl').scrollIntoView({behavior:'smooth',block:'center'})}});
 document.getElementById('ep1').addEventListener('click',()=>play(1));
 document.getElementById('like').addEventListener('click',e=>{const sp=e.currentTarget.querySelector('span');sp.textContent=+sp.textContent?0:1});
@@ -310,7 +316,7 @@ const paint=()=>{const md=me?me.user_metadata||{}:{},nm=me?((md.full_name||md.na
  if(me){document.getElementById('an').textContent=md.full_name||md.name||'';document.getElementById('ae').textContent=me.email||(me.phone?'+'+me.phone:'');
   SB.rpc('is_admin').then(({data})=>{document.getElementById('adm').hidden=!data});
   SB.rpc('vip_until').then(({data})=>{const v=data&&new Date(data)>new Date();document.getElementById('avip').textContent=v?'♛ VIP: '+new Date(data).toLocaleDateString('mn-MN')+' хүртэл':'Эрх байхгүй'})}};
-if(SB)SB.auth.onAuthStateChange((ev,ss)=>{const was=me&&me.id;me=ss?ss.user:null;paint();if(LIVE&&document.body.classList.contains('w')&&(me&&me.id)!==was)play(cur.e);if(ev==='SIGNED_IN'&&location.hash.includes('access_token'))history.replaceState(null,'',location.pathname)});
+if(SB)SB.auth.onAuthStateChange((ev,ss)=>{const was=me&&me.id;me=ss?ss.user:null;paint();if(ev==='SIGNED_IN'&&me&&Date.now()-new Date(me.created_at).getTime()<10*60*1000){try{const k='md_reg_'+me.id;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');track('CompleteRegistration',{status:true})}}catch(_){}}if(LIVE&&document.body.classList.contains('w')&&(me&&me.id)!==was)play(cur.e);if(ev==='SIGNED_IN'&&location.hash.includes('access_token'))history.replaceState(null,'',location.pathname)});
 document.getElementById('g').addEventListener('click',async()=>{if(!SB)return demo();ln.textContent='Google руу шилжиж байна…';const{error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error)ln.textContent='Алдаа гарлаа: '+error.message});
 const card=(d,i)=>`<a class="c" href="#watch-${i}"><div class="p" style="${pb(i)}">${d.badge?`<span class="bd">${d.badge}</span>`:''}</div><div class="ct"><h3>${(d.title||'').replace(/[<>&]/g,'')}</h3><small>${d.eps.length} анги</small></div></a>`;
 const paintGenres=()=>{if(!LIVE)return;const set=[];LIVE.forEach(d=>(d.genres||[]).forEach(g=>{if(!set.includes(g))set.push(g)}));const el=document.getElementById('genres');el.closest('.genres').hidden=!set.length;el.innerHTML=set.map(g=>`<button class="pill" data-g="${g.replace(/"/g,'&quot;')}">${g.replace(/[<>&]/g,'')}</button>`).join('');document.getElementById('rg').classList.add('hide')};
@@ -331,7 +337,7 @@ const openBuy=async()=>{if(!me){ln.textContent='Эрх авахын тулд э�
  if(error){bn.textContent='Алдаа: '+error.message;return}
  document.getElementById('plans').innerHTML=data.map(p=>`<button data-plan="${p.code}">${p.title}<span>${p.amount.toLocaleString('en-US')}₮</span></button>`).join('')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-buy]')){e.preventDefault();openBuy()}});
-document.getElementById('plans').addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b)return;bn.textContent='Нэхэмжлэх үүсгэж байна…';
+document.getElementById('plans').addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b)return;const amt=parseInt((b.querySelector('span')||b).textContent.replace(/\D/g,''))||0;track('InitiateCheckout',{value:amt,currency:'MNT',content_name:b.dataset.plan});bn.textContent='Нэхэмжлэх үүсгэж байна…';
  const{data,error}=await SB.functions.invoke('qpay',{body:{action:'create',plan:b.dataset.plan}});
  if(error||!data||data.error){let m=data&&data.error;if(!m&&error&&error.context){try{m=(await error.context.json()).error}catch(_){}}bn.textContent='Төлбөр үүсгэж чадсангүй. '+(m||'Дахин оролдоно уу.');return}
  bn.textContent='';step(2);document.getElementById('bt').textContent=data.description.replace('MaaDrama — ','');document.getElementById('bamt').textContent=data.amount.toLocaleString('en-US')+'₮';
@@ -341,7 +347,7 @@ document.getElementById('plans').addEventListener('click',async e=>{const b=e.ta
  poll=setInterval(async()=>{k++;let st=null;
   if(k%4===0){const r=await SB.functions.invoke('qpay',{body:{action:'check',payment_id:id}});st=r.data&&r.data.status}
   else{const r=await SB.from('payments').select('status').eq('id',id).maybeSingle();st=r.data&&r.data.status}
-  if(st==='paid'){stopPoll();const v=await SB.rpc('vip_until');document.getElementById('bdone').textContent='Таны эрх '+(v.data?new Date(v.data).toLocaleDateString('mn-MN'):'')+' хүртэл нээгдлээ.';step(3);paint();if(LIVE&&document.body.classList.contains('w'))play(cur.e)}
+  if(st==='paid'){stopPoll();track('Purchase',{value:data.amount,currency:'MNT',content_name:data.description},{eventID:id});const v=await SB.rpc('vip_until');document.getElementById('bdone').textContent='Таны эрх '+(v.data?new Date(v.data).toLocaleDateString('mn-MN'):'')+' хүртэл нээгдлээ.';step(3);paint();if(LIVE&&document.body.classList.contains('w'))play(cur.e)}
   if(k>400)stopPoll()},3000)});
 document.getElementById('lo').addEventListener('click',async()=>{if(SB)await SB.auth.signOut();dlg.close()});
 document.getElementById('q').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase();document.querySelectorAll('.c,.big,.li').forEach(c=>{c.style.display=!v||c.textContent.toLowerCase().includes(v)?'':'none'})});
