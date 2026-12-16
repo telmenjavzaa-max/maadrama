@@ -93,7 +93,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
    <div class="card hide" id="epcard">
     <h3 style="margin-top:0">Ангиуд</h3>
     <div class="row"><label>Нэмэх анги<input id="ea" type="number" min="1" value="10" style="width:90px"></label><label>Эхний хэдэн анги үнэгүй<input id="ef" type="number" min="0" value="1" style="width:90px"></label><button class="btn" id="eadd" style="align-self:flex-end">Анги нэмэх</button></div>
-    <p class="muted" style="font-size:13px">Видео холбоос: Kinescope (kinescope.io/...), YouTube, эсвэл .mp4 холбоос. Үнэгүй биш ангийг зөвхөн эрхтэй хүн үзнэ.</p>
+    <p class="muted" style="font-size:13px">Видео: Kinescope эсвэл Bunny-ийн холбоос, эсвэл embed кодыг (&lt;iframe…&gt;) бүтнээр нь буулгаж болно. YouTube, .mp4 ч болно. Үнэгүй биш ангийг зөвхөн эрхтэй хүн үзнэ.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Үнэгүй</th><th style="width:60%">Видео холбоос</th><th></th></tr></thead><tbody id="el"></tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="btn pk" id="esave">Ангиудыг хадгалах</button><span id="emsg" class="muted"></span></div>
    </div>
@@ -132,6 +132,7 @@ const show=id=>['s-login','s-no','s-load','s-app'].forEach(x=>$(x).classList.tog
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)};
 const fmt=d=>d?new Date(d).toLocaleString('mn-MN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
 let cur=null,eps=[];
+const cleanUrl=v=>{v=String(v||'').trim();const m=v.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);return (m?m[1]:v).replace(/&amp;/g,'&')};
 
 $('g').onclick=()=>SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin.html',queryParams:{prompt:'select_account'}}});
 $('out').onclick=async()=>{await SB.auth.signOut();location.reload()};
@@ -198,7 +199,7 @@ async function loadEps(){
   const {data,error}=await SB.from('episodes').select('id,num,is_free,episode_videos(video_url)').eq('drama_id',cur.id).order('num');
   if(error)return toast(error.message);
   eps=data;
-  $('el').innerHTML=data.map(e=>`<tr class="eprow" data-id="${e.id}"><td><b>${e.num}</b></td><td><input type="checkbox" class="fr" ${e.is_free?'checked':''} aria-label="${e.num}-р анги үнэгүй"></td><td><input type="url" class="vu" value="${esc(e.episode_videos?.video_url||e.episode_videos?.[0]?.video_url||'')}" placeholder="https://kinescope.io/..." aria-label="${e.num}-р ангийн видео"></td><td><button class="btn sm del" data-x="${e.id}">Устгах</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Анги алга. Дээрээс нэмнэ үү.</td></tr>';
+  $('el').innerHTML=data.map(e=>`<tr class="eprow" data-id="${e.id}"><td><b>${e.num}</b></td><td><input type="checkbox" class="fr" ${e.is_free?'checked':''} aria-label="${e.num}-р анги үнэгүй"></td><td><input type="text" class="vu" value="${esc(e.episode_videos?.video_url||e.episode_videos?.[0]?.video_url||'')}" placeholder="https://kinescope.io/..." aria-label="${e.num}-р ангийн видео"></td><td><button class="btn sm del" data-x="${e.id}">Устгах</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Анги алга. Дээрээс нэмнэ үү.</td></tr>';
 }
 $('eadd').onclick=async()=>{const n=Math.max(1,Math.min(300,+$('ea').value||1)),fr=Math.max(0,+$('ef').value||0);
   const start=eps.reduce((m,e)=>Math.max(m,e.num),0);
@@ -209,7 +210,7 @@ $('el').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(!
 $('esave').onclick=async()=>{$('esave').disabled=true;$('emsg').textContent='Хадгалж байна…';let err=null;
   const trs=[...document.querySelectorAll('#el tr[data-id]')];
   const ups=[],dels=[],flags=[];
-  for(const tr of trs){const id=+tr.dataset.id,free=tr.querySelector('.fr').checked,url=tr.querySelector('.vu').value.trim(),old=eps.find(x=>x.id===id);
+  for(const tr of trs){const id=+tr.dataset.id,free=tr.querySelector('.fr').checked,url=cleanUrl(tr.querySelector('.vu').value),old=eps.find(x=>x.id===id);
     if(old&&old.is_free!==free)flags.push({id,free});
     const oldUrl=old?.episode_videos?.video_url||old?.episode_videos?.[0]?.video_url||'';
     if(url&&url!==oldUrl)ups.push({episode_id:id,video_url:url});else if(!url&&oldUrl)dels.push(id)}
