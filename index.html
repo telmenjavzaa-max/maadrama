@@ -22,6 +22,14 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:in
 .plans button{display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-weight:800;font-size:16px;cursor:pointer}
 .plans button:hover,.plans button:focus-visible{border-color:var(--pink)}
 .plans button span{color:var(--gold)}
+.plans button.one{position:relative;min-height:74px;padding:0 18px 0 14px;gap:12px;justify-content:flex-start;text-align:left;border:0;background:linear-gradient(120deg,#ff2d87 0%,#c3126a 55%,#7a0d4a 100%);color:#fff;box-shadow:0 8px 24px -8px rgba(255,45,135,.7),inset 0 0 0 1px rgba(255,255,255,.18)}
+.plans button.one:hover,.plans button.one:focus-visible{filter:brightness(1.08);outline:2px solid #ffd27a;outline-offset:2px}
+.plans .one i{flex:0 0 40px;height:56px;border-radius:8px;background:#000 center/cover;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.plans .one em{display:flex;flex-direction:column;flex:1;font-style:normal;line-height:1.25}
+.plans .one em small{font-size:11px;font-weight:800;letter-spacing:.08em;color:#ffd27a}
+.plans .one em b{font-size:16px}
+.plans .one span{color:#fff;font-size:18px;background:rgba(0,0,0,.28);padding:6px 10px;border-radius:10px}
+.plans .or{text-align:center;color:var(--mute);font-size:12px;margin:2px 0 -2px}
 .qr{width:220px;max-width:70vw;aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;display:block;margin:6px auto}
 .banks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:220px;overflow:auto}
 .banks a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center;color:var(--mute)}
@@ -337,13 +345,13 @@ const openBuy=async()=>{buyDrama=LIVE&&document.body.classList.contains('w')&&LI
  if(dlg.open)dlg.close();bn.textContent='';step(1);bd.showModal();
  const{data,error}=await SB.from('plans').select('code,title,amount,days').eq('active',true).order('sort');
  if(error){bn.textContent='Алдаа: '+error.message;return}
- const dd=buyDrama&&LIVE?LIVE.find(x=>x.id===buyDrama):null;const one=dd&&dd.price>0?`<button data-plan="drama">Зөвхөн энэ драм · ${dd.rent_days||3} хоног<span>${dd.price.toLocaleString('en-US')}₮</span></button>`:'';
+ const dd=buyDrama&&LIVE?LIVE.find(x=>x.id===buyDrama):null;const one=dd&&dd.price>0?`<button data-plan="drama" class="one"><i style="background-image:url('${encodeURI(dd.poster_url||'')}')"></i><em><small>ЗӨВХӨН ЭНЭ ДРАМ</small><b>${(dd.title||'').replace(/[<>&"]/g,'')} · ${dd.rent_days||3} хоног</b></em><span>${dd.price.toLocaleString('en-US')}₮</span></button><div class="or">эсвэл бүх драмыг үзэх багц</div>`:'';document.querySelector('#b1 p').textContent=one?'Энэ драмыг дангаар нь эсвэл бүх драмыг багцаар үзээрэй.':'Бүх драмын бүх ангийг хязгааргүй үзнэ.';
  document.getElementById('plans').innerHTML=one+data.map(p=>`<button data-plan="${p.code}">${p.title}<span>${p.amount.toLocaleString('en-US')}₮</span></button>`).join('')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-buy]')){e.preventDefault();openBuy()}});
 document.getElementById('plans').addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b)return;const amt=parseInt((b.querySelector('span')||b).textContent.replace(/\D/g,''))||0;track('InitiateCheckout',{value:amt,currency:'MNT',content_name:b.dataset.plan});bn.textContent='Нэхэмжлэх үүсгэж байна…';
  const{data,error}=await SB.functions.invoke('qpay',{body:{action:'create',plan:b.dataset.plan,drama:buyDrama}});
  if(error||!data||data.error){let m=data&&data.error;if(!m&&error&&error.context){try{m=(await error.context.json()).error}catch(_){}}bn.textContent='Төлбөр үүсгэж чадсангүй. '+(m||'Дахин оролдоно уу.');return}
- bn.textContent='';step(2);document.getElementById('bt').textContent=(b.firstChild&&b.firstChild.textContent||'').trim()||data.description.replace('MaaDrama — ','');document.getElementById('bamt').textContent=data.amount.toLocaleString('en-US')+'₮';
+ bn.textContent='';step(2);document.getElementById('bt').textContent=(b.classList.contains('one')?(b.querySelector('b')||b).textContent:(b.firstChild&&b.firstChild.textContent||'')).trim()||data.description.replace('MaaDrama — ','');document.getElementById('bamt').textContent=data.amount.toLocaleString('en-US')+'₮';
  document.getElementById('bqr').src=data.qr_image?'data:image/png;base64,'+data.qr_image:'';
  document.getElementById('banks').innerHTML=(data.urls||[]).map(u=>`<a href="${encodeURI(u.link||'#')}" rel="noopener"><img src="${encodeURI(u.logo||'')}" alt="">${(u.name||'').replace(/[<>&"]/g,'')}</a>`).join('');
  const id=data.payment_id;let k=0;stopPoll();
