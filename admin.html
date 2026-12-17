@@ -79,6 +79,10 @@ th{color:var(--mute);font-weight:600;font-size:12px}
       <label style="grid-column:1/-1">Товч агуулга<textarea id="f-syn"></textarea></label>
       <label>Төрлүүд (таслалаар)<input id="f-genres" placeholder="Хайр дурлал, Тэрбумтан"><small class="muted" id="gsug" style="display:block;margin-top:4px"></small></label>
       <label>Тэмдэг<select id="f-badge"><option value="">—</option><option>ИХ ҮЗЭЛТТЭЙ</option><option>ОНЦГОЙ</option><option>VIP</option><option>ШИНЭ</option></select></label>
+      <label>Он<input id="f-year" type="number" min="1950" max="2100" placeholder="2025"></label>
+      <label>Хугацаа<input id="f-dur" placeholder="60 анги · 2 мин"></label>
+      <label>Дангаар түрээслэх үнэ (₮)<input id="f-price" type="number" min="0" step="100" placeholder="Хоосон = зөвхөн багцаар"></label>
+      <label>Түрээсийн хоног<input id="f-rdays" type="number" min="1" max="365" value="3"></label>
       <label>Эрэмбэ (бага нь эхэнд)<input id="f-sort" type="number" value="0"></label>
       <div style="display:grid;gap:8px;align-content:end">
        <label class="chk"><input type="checkbox" id="f-pub"> Нийтлэх (сайтад харагдана)</label>
@@ -182,11 +186,11 @@ $('back').onclick=()=>{$('t-ed').classList.add('hide');$('t-dr').classList.remov
 
 async function openEd(id){
   $('t-dr').classList.add('hide');$('t-ed').classList.remove('hide');$('smsg').textContent='';$('emsg').textContent='';
-  cur=null;let d={title:'',synopsis:'',poster_url:'',genres:[],badge:'',sort:0,published:false,featured:false,dubbed:false};
+  cur=null;let d={title:'',synopsis:'',poster_url:'',genres:[],badge:'',sort:0,published:false,featured:false,dubbed:false,price:null,rent_days:3,year:null,duration:''};
   if(id){const r=await SB.from('dramas').select('*').eq('id',id).single();if(r.error)return toast(r.error.message);d=r.data;cur=d}
   $('edh').textContent=id?'Драм засах':'Шинэ драм';
   $('f-title').value=d.title;$('f-syn').value=d.synopsis||'';$('f-poster').value=d.poster_url||'';$('pv').src=d.poster_url||'';
-  $('f-genres').value=(d.genres||[]).join(', ');allGenres().then(({m})=>{const ks=Object.keys(m);$('gsug').innerHTML=ks.length?'Байгаа төрлүүд: '+ks.map(g=>`<a href="#" data-add="${esc(g)}" style="color:var(--pink);margin-right:8px">${esc(g)}</a>`).join(''):''});$('f-badge').value=d.badge||'';$('f-sort').value=d.sort||0;
+  $('f-genres').value=(d.genres||[]).join(', ');allGenres().then(({m})=>{const ks=Object.keys(m);$('gsug').innerHTML=ks.length?'Байгаа төрлүүд: '+ks.map(g=>`<a href="#" data-add="${esc(g)}" style="color:var(--pink);margin-right:8px">${esc(g)}</a>`).join(''):''});$('f-badge').value=d.badge||'';$('f-sort').value=d.sort||0;$('f-year').value=d.year||'';$('f-dur').value=d.duration||'';$('f-price').value=d.price??'';$('f-rdays').value=d.rent_days||3;
   $('f-pub').checked=d.published;$('f-feat').checked=d.featured;$('f-dub').checked=d.dubbed;
   $('del').classList.toggle('hide',!id);$('epcard').classList.toggle('hide',!id);
   if(id)loadEps();
@@ -203,7 +207,8 @@ $('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('smsg').text
 $('save').onclick=async()=>{
   const row={title:$('f-title').value.trim(),synopsis:$('f-syn').value.trim()||null,poster_url:$('f-poster').value.trim()||null,
     genres:$('f-genres').value.split(',').map(s=>s.trim()).filter(Boolean),badge:$('f-badge').value||null,sort:+$('f-sort').value||0,
-    published:$('f-pub').checked,featured:$('f-feat').checked,dubbed:$('f-dub').checked};
+    published:$('f-pub').checked,featured:$('f-feat').checked,dubbed:$('f-dub').checked,
+    year:+$('f-year').value||null,duration:$('f-dur').value.trim()||null,price:$('f-price').value===''?null:Math.max(0,Math.round(+$('f-price').value)),rent_days:Math.min(365,Math.max(1,+$('f-rdays').value||3))};
   if(!row.title){$('smsg').textContent='Нэрээ бичнэ үү.';return}
   $('save').disabled=true;
   const r=cur?await SB.from('dramas').update(row).eq('id',cur.id).select().single():await SB.from('dramas').insert(row).select().single();

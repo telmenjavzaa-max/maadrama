@@ -1,5 +1,5 @@
 // MaaDrama — QPay төлбөр
-// POST {action:"create", plan, drama?} → нэхэмжлэх + QR (нэвтэрсэн хэрэглэгч); утга: багц — драм — утас
+// POST {action:"create", plan|"drama", drama?} → нэхэмжлэх + QR (нэвтэрсэн хэрэглэгч); утга: багц — драм — утас
 // POST {action:"check", payment_id}   → төлөв шалгах
 // GET/POST ?callback=1&payment_id=... → QPay callback
 // GET ?ping=1                         → QPay холболт шалгах
@@ -100,8 +100,22 @@ Deno.serve(async (req: Request) => {
     if (body.action === "create") {
       const code = String(body.plan || "");
       if (!/^[a-z0-9_]{2,30}$/.test(code)) return json({ error: "Багц сонгоно уу" }, 400);
-      const [plan] = await db(`plans?code=eq.${code}&active=eq.true&select=*`);
-      if (!plan) return json({ error: "Багц олдсонгүй" }, 400);
+      let plan: any;
+      if (code === "drama") {
+        // Нэг драмыг дангаар нь түрээслэх — үнэ, хоногийг серверт dramas-аас авна
+        const did = Number(body.drama);
+        if (!Number.isInteger(did) || did <= 0) return json({ error: "Драм сонгоно уу" }, 400);
+        const [d] = await db(`dramas?id=eq.${did}&published=eq.true&select=title,price,rent_days`);
+        if (!d || !(Number(d.price) > 0)) return json({ error: "Энэ драмыг дангаар нь зардаггүй" }, 400);
+        plan = { title: `Драм түрээс ${d.rent_days || 3} хоног`, amount: Number(d.price) };
+      } else {
+        [plan] = await db(`plans?code=eq.${code}&active=eq.true&select=*`);
+        if (!plan) return json({ error: "Багц олдсонгүй" }, 400);
+        if (plan.admin_only) {
+          const adm = await db(`admins?user_id=eq.${user.id}&select=user_id`);
+          if (!adm?.length) return json({ error: "Багц олдсонгүй" }, 400);
+        }
+      }
       const invoiceCode = Deno.env.get("QPAY_INVOICE_CODE")?.trim();
       if (!invoiceCode) throw new Error("QPAY_INVOICE_CODE тохируулаагүй байна");
       const amount = plan.amount as number;
