@@ -126,7 +126,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .stats b{display:block;font:800 28px "Exo 2";color:var(--pink2)}
 .stats span{color:var(--mute);font-size:13px}
 </style>
- <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p id="ptx">7 хоног <em class="g">8,900₮</em> · 1 сар <em class="r">15,900₮</em></p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote">1-р анги үнэгүй · QPay-ээр төлөөд шууд үзнэ</p>
+ <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p id="ptx">&nbsp;</p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote">1-р анги үнэгүй · QPay-ээр төлөөд шууд үзнэ</p>
  <section class="genres"><div class="kick">СОНИРХЛООРОО</div><h2>Төрөл, сэдвээр үзэх</h2><div class="gr" id="genres"></div><div class="track hide" id="rg" style="margin-top:12px"></div></section>
 
 <style>
@@ -209,7 +209,7 @@ body.w #watch{display:block}body.w main{display:none}
  <div class="wh"><div><div class="kick">MAADRAMA ORIGINAL</div><h1 id="wt"></h1><span class="vw" style="margin-top:12px">👁 <span id="wv"></span> үзэлт</span></div>
   <div class="acts"><button class="pill" id="like">♡ <span>0</span></button><button class="pill" id="share">Хуваалцах</button></div></div>
  <div class="stage"><div class="player" id="pl"><div class="bgp" id="pbg"></div><button class="pill cc">CC MN</button><button class="play" aria-label="Тоглуулах">▶</button><div class="bar2"><span id="pt">0:00</span><i></i><span>2:13</span></div>
-  <div class="lock"><span class="li2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 id="lt"></h3><p id="lp"></p><button class="pill" data-buy>♛ Эрх авах</button><small>Бүх драм 8,900₮-өөс · QPay, дансаар</small><button class="back" id="ep1">1-р ангийг үзэх</button></div>
+  <div class="lock"><span class="li2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 id="lt"></h3><p id="lp"></p><button class="pill" data-buy>♛ Эрх авах</button><small id="lpr">Бүх драм · QPay-ээр</small><button class="back" id="ep1">1-р ангийг үзэх</button></div>
  </div></div>
  <div class="card"><div class="eh"><div><h2>Ангиуд</h2><small>Нийт <span id="en"></span> анги</small></div><span class="pill cur" id="ec">1-р анги</span></div><div class="eps" id="eps"></div></div>
  <div class="card syn"><h2>Товч агуулга</h2><p id="syn" style="white-space:pre-line"></p></div>
@@ -354,7 +354,7 @@ const card=(d,i)=>`<a class="c" href="#watch-${i}"><div class="p" style="${pb(i)
 const paintGenres=()=>{if(!LIVE)return;const set=[];LIVE.forEach(d=>(d.genres||[]).forEach(g=>{if(!set.includes(g))set.push(g)}));const el=document.getElementById('genres');el.closest('.genres').hidden=!set.length;el.innerHTML=set.map(g=>`<button class="pill" data-g="${g.replace(/"/g,'&quot;')}">${g.replace(/[<>&]/g,'')}</button>`).join('');document.getElementById('rg').classList.add('hide')};
 document.getElementById('genres').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||!LIVE)return;const on=b.classList.toggle('on');[...b.parentNode.children].forEach(x=>x!==b&&x.classList.remove('on'));const rg=document.getElementById('rg');if(!on){rg.classList.add('hide');return}
  rg.innerHTML=LIVE.map((d,i)=>[d,i]).filter(([d])=>(d.genres||[]).includes(b.dataset.g)).map(([d,i])=>card(d,i)).join('');rg.classList.remove('hide')});
-const loadPrice=async()=>{if(!SB)return;const{data}=await SB.from('plans').select('title,amount,sort').eq('active',true).eq('admin_only',false).order('sort').limit(2);if(!data||!data.length)return;const f=n=>n.toLocaleString('en-US')+'₮';document.getElementById('ptx').innerHTML=data.map((p,k)=>`${p.title.replace(/[<>&]/g,'')} <em class="${k?'r':'g'}">${f(p.amount)}</em>`).join(' · ')};
+const loadPrice=async()=>{if(!SB)return;const{data}=await SB.from('plans').select('title,amount,sort').eq('active',true).eq('admin_only',false).order('sort');if(!data||!data.length)return;const f=n=>n.toLocaleString('en-US')+'₮';document.getElementById('ptx').innerHTML=data.slice(0,2).map((p,k)=>`${p.title.replace(/[<>&]/g,'')} <em class="${k?'r':'g'}">${f(p.amount)}</em>`).join(' · ');const mn=Math.min(...data.map(p=>p.amount));document.getElementById('lpr').textContent=`Бүх драм ${f(mn)}-өөс · QPay-ээр`};
 loadPrice();
 const loadLive=async()=>{if(!SB)return;const{data,error}=await SB.from('dramas').select('id,title,synopsis,poster_url,badge,featured,views,sort,genres,price,rent_days,year,duration,episodes(id,num,is_free)').eq('published',true).order('featured',{ascending:false}).order('sort').order('id',{ascending:false});
  if(error||!data||!data.length)return;data.forEach(d=>d.eps=(d.episodes||[]).sort((a,b)=>a.num-b.num));LIVE=data;T.length=0;data.forEach(d=>T.push(d.title));
