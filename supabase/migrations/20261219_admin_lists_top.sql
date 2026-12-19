@@ -1,0 +1,3 @@
+-- 2026-12-19: admin_users(_q,_lim) up to 20000 rows; admin_payments cap 20000;
+-- top_dramas(_days) public RPC (distinct viewers from watch_log); 6-month plan days 30 -> 180.
+-- Applied via Supabase SQL editor.
