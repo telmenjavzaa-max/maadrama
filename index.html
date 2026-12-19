@@ -127,7 +127,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,5,9,.9);backdrop-filt
 .stats b{display:block;font:800 28px "Exo 2";color:var(--pink2)}
 .stats span{color:var(--mute);font-size:13px}
 </style>
- <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p id="ptx">&nbsp;</p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote">1-р анги үнэгүй · QPay-ээр төлөөд шууд үзнэ</p>
+ <section class="price" id="price"><span class="cr" aria-hidden="true">♛</span><div><b>Бүх драм, бүх анги</b><p id="ptx">&nbsp;</p></div><button class="pill" data-buy>Эрх авах ›</button></section><p class="pnote" id="pnote">QPay-ээр төлөөд шууд үзнэ</p>
  <section class="genres"><div class="kick">СОНИРХЛООРОО</div><h2>Төрөл, сэдвээр үзэх</h2><div class="gr" id="genres"></div><div class="track hide" id="rg" style="margin-top:12px"></div></section>
 
 <style>
@@ -376,7 +376,7 @@ loadPrice();
 const loadLive=async()=>{if(!SB)return;const{data,error}=await SB.from('dramas').select('id,title,synopsis,poster_url,badge,featured,views,sort,genres,price,rent_days,year,duration,created_at,episodes(id,num,is_free)').eq('published',true).order('featured',{ascending:false}).order('sort').order('id',{ascending:false});
  if(error||!data||!data.length)return;data.forEach(d=>d.eps=(d.episodes||[]).sort((a,b)=>a.num-b.num));LIVE=data;T.length=0;data.forEach(d=>T.push(d.title));
  const sm=document.querySelector('.sample');if(sm)sm.remove();render();paintGenres();paintRank(rankDays);route();
- const pn=document.querySelector('.pnote');if(pn)pn.textContent=data.some(d=>d.eps.some(x=>x.is_free))?'Зарим анги үнэгүй · QPay-ээр төлөөд шууд үзнэ':'QPay-ээр төлөөд шууд үзнэ'};
+ const pn=document.getElementById('pnote');if(pn)pn.textContent=data.some(d=>d.eps.some(x=>x.is_free))?'Зарим анги үнэгүй · QPay-ээр төлөөд шууд үзнэ':'QPay-ээр төлөөд шууд үзнэ'};
 loadLive();
 const bd=document.getElementById('buy'),bn=document.getElementById('bn');let poll=null;
 const stopPoll=()=>{if(poll){clearInterval(poll);poll=null}};bd.addEventListener('close',stopPoll);
