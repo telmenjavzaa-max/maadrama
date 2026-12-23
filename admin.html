@@ -61,7 +61,7 @@ th{color:var(--mute);font-weight:600;font-size:12px}
  <div id="s-load" class="center">Ачаалж байна…</div>
 
  <div id="s-app" class="hide">
-  <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="pl">Багцууд</button><button data-t="gn">Төрлүүд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button></div>
+  <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="pl">Багцууд</button><button data-t="gn">Төрлүүд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button><button data-t="top">Борлуулалт</button></div>
 
   <section id="t-dr">
    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Драмууд</h2><button class="btn pk" id="new">+ Шинэ драм</button></div>
@@ -130,6 +130,13 @@ th{color:var(--mute);font-weight:600;font-size:12px}
    <div class="card scroll"><table><thead><tr><th>Имэйл</th><th>Бүртгүүлсэн</th><th>Сүүлд орсон</th><th>VIP дуусах</th><th></th></tr></thead><tbody id="ul"></tbody></table></div>
   </section>
 
+  <section id="t-top" class="hide">
+   <div class="row" style="justify-content:space-between;align-items:center"><h2>Хамгийн их зарагдаж буй драм</h2>
+    <select id="tper" style="width:auto;min-height:36px"><option value="1">Өнөөдөр</option><option value="7">7 хоног</option><option value="30" selected>30 хоног</option><option value="0">Бүгд</option></select></div>
+   <p id="tsum" class="muted" style="margin:4px 0 10px"></p>
+   <div class="card scroll"><table><thead><tr><th>#</th><th>Драм</th><th>Дангаар түрээсэлсэн</th><th>Эндээс багц авсан</th><th>Нийт худалдан авалт</th><th>Орлого</th><th style="width:22%"></th></tr></thead><tbody id="tl"></tbody></table><p id="tempty" class="muted hide">Энэ хугацаанд төлөгдсөн гүйлгээ алга.</p></div>
+   <p class="muted" style="font-size:13px">«Эндээс багц авсан» — тухайн драмыг үзэж байхдаа 7 хоног/сарын багц худалдаж авсан тоо. Зөвхөн төлөгдсөн гүйлгээг тооцно.</p>
+  </section>
   <section id="t-pay" class="hide">
    <div class="row" style="justify-content:space-between;align-items:center"><h2>Төлбөр</h2>
     <div class="row" style="gap:8px;align-items:center"><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center"><select id="pper" style="width:auto;min-height:36px"><option value="1">Өнөөдөр</option><option value="7">7 хоног</option><option value="30">30 хоног</option><option value="0" selected>Бүгд</option></select><input type="checkbox" id="ppaid" checked style="width:auto;min-height:0"> Зөвхөн төлөгдсөн</label><input id="pq" inputmode="tel" placeholder="Утас эсвэл имэйлээр хайх" style="width:230px"></div></div>
@@ -172,7 +179,7 @@ SB.auth.onAuthStateChange((ev,s)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||
 
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   ['dr','pl','gn','vip','us','pay'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));$('t-ed').classList.add('hide');
-  if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='pl')loadPlans();if(b.dataset.t==='gn')loadGenres();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays()};
+  if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='pl')loadPlans();if(b.dataset.t==='gn')loadGenres();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays();if(b.dataset.t==='top')loadTop()};
 
 async function loadDramas(){
   const {data,error}=await SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false});
@@ -274,6 +281,17 @@ async function loadUsers(){$('ul').innerHTML='<tr><td colspan="5" class="muted">
   $('ucnt').textContent=data.length+' хэрэглэгч';$('ul').innerHTML=data.map(u=>{const v=u.vip_until&&new Date(u.vip_until)>new Date();return`<tr><td>${esc(u.email||'—')}</td><td>${fmt(u.created_at)}</td><td>${fmt(u.last_sign_in_at)}</td><td>${v?`<span class="tag on">${fmt(u.vip_until)}</span>`:'—'}</td><td>${u.email?`<button class="btn sm" data-g="${esc(u.email)}">Эрх олгох</button>`:''}</td></tr>`}).join('')}
 $('ul').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('ve').value=b.dataset.g;document.querySelector('.tabs [data-t=vip]').click()};
 
+$('tper').onchange=()=>loadTop();
+async function loadTop(){$('tl').innerHTML='<tr><td colspan="7" class="muted">Ачаалж байна…</td></tr>';const {data,error}=await SB.rpc('admin_payments',{_q:'',_lim:20000});if(error)return toast(error.message);
+  const per=+$('tper').value,from=per?(per===1?new Date(new Date().setHours(0,0,0,0)):new Date(Date.now()-per*864e5)):null;
+  const m={};let tot=0,n=0;
+  data.filter(p=>p.status==='paid'&&(!from||new Date(p.paid_at||p.created_at)>=from)).forEach(p=>{n++;tot+=p.amount||0;
+   const k=p.drama_title||'— (драмгүй)';const r=m[k]=m[k]||{t:k,rent:0,pack:0,sum:0};
+   if(p.plan_title==='Драм түрээс')r.rent++;else r.pack++;r.sum+=p.amount||0});
+  const rows=Object.values(m).sort((a,b)=>b.sum-a.sum||(b.rent+b.pack)-(a.rent+a.pack));const mx=rows.length?rows[0].sum||1:1;
+  $('tempty').classList.toggle('hide',rows.length>0);
+  $('tsum').textContent=`${n} төлөгдсөн гүйлгээ · нийт ${tot.toLocaleString('en-US')}₮ · ${rows.length} драм`;
+  $('tl').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.t)}</b></td><td>${r.rent}</td><td>${r.pack}</td><td>${r.rent+r.pack}</td><td><b>${r.sum.toLocaleString('en-US')}₮</b></td><td><div style="height:8px;border-radius:4px;background:var(--pink);width:${Math.max(2,Math.round(r.sum/mx*100))}%"></div></td></tr>`).join('')}
 let pqT;$('pq').oninput=()=>{clearTimeout(pqT);pqT=setTimeout(loadPays,300)};$('ppaid').onchange=()=>loadPays();$('pper').onchange=()=>loadPays();
 const NOREF=3;
 async function loadPays(){$('pl').innerHTML='<tr><td colspan="8" class="muted">Ачаалж байна…</td></tr>';const {data,error}=await SB.rpc('admin_payments',{_q:$('pq').value.trim(),_lim:20000});if(error)return toast(error.message);
