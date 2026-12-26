@@ -205,9 +205,20 @@ async function openEd(id){
 }
 $('gsug').onclick=e=>{const a=e.target.closest('[data-add]');if(!a)return;e.preventDefault();const cur=$('f-genres').value.split(',').map(x=>x.trim()).filter(Boolean);if(!cur.includes(a.dataset.add))cur.push(a.dataset.add);$('f-genres').value=cur.join(', ')};
 $('f-poster').oninput=()=>$('pv').src=$('f-poster').value;
-$('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('smsg').textContent='Постер оруулж байна…';
-  const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=`${crypto.randomUUID()}.${ext}`;
-  const {error}=await SB.storage.from('posters').upload(path,f,{contentType:f.type,upsert:false});
+// Постерыг хөтөч дээр шахна: өргөн ≤600px, WEBP ~80% (2–5 MB зураг → ~60–100 KB). Supabase-ийн egress-ийг хамгаална.
+async function shrinkPoster(f){
+  try{const bmp=await createImageBitmap(f);const w=Math.min(600,bmp.width),h=Math.round(bmp.height*w/bmp.width);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+    const b=await new Promise(r=>c.toBlob(r,'image/webp',0.8));
+    if(b&&b.type==='image/webp'&&b.size<f.size)return{blob:b,ext:'webp',type:'image/webp'};
+    const j=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));if(j&&j.size<f.size)return{blob:j,ext:'jpg',type:'image/jpeg'};
+  }catch(_){}
+  return{blob:f,ext:(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),type:f.type};
+}
+$('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('smsg').textContent='Постер шахаж байна…';
+  const sp=await shrinkPoster(f);$('smsg').textContent=`Постер оруулж байна… (${Math.round(f.size/1024)} KB → ${Math.round(sp.blob.size/1024)} KB)`;
+  const path=`${crypto.randomUUID()}.${sp.ext}`;
+  const {error}=await SB.storage.from('posters').upload(path,sp.blob,{contentType:sp.type,upsert:false,cacheControl:'31536000'});
   if(error){$('smsg').textContent='Алдаа: '+error.message;return}
   const url=SB.storage.from('posters').getPublicUrl(path).data.publicUrl;$('f-poster').value=url;$('pv').src=url;$('smsg').textContent='Постер орлоо. "Хадгалах" дарна уу.';e.target.value=''};
 
