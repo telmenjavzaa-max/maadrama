@@ -50,6 +50,14 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
+.ovst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.ovst .st{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ovst .st.hl{border-color:var(--gold)}.ovst .k{font-size:13px;color:var(--mute)}.ovst .v{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.ovst .st.hl .v{color:var(--gold)}
+.toplist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.toplist li{display:flex;gap:12px;justify-content:space-between;align-items:center;font-size:14px}
+.toplist li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toplist .n{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -64,6 +72,8 @@ th{color:var(--mute);font-weight:600;font-size:12px}
   <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="pl">Багцууд</button><button data-t="gn">Төрлүүд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button><button data-t="top">Борлуулалт</button></div>
 
   <section id="t-dr">
+   <div class="ovst" id="ovStats"></div>
+   <div class="card"><h3 style="margin:0 0 10px">Хамгийн их зарагдсан драм</h3><ol class="toplist" id="ovTop"><li class="muted">Ачаалж байна…</li></ol></div>
    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Драмууд</h2><button class="btn pk" id="new">+ Шинэ драм</button></div>
    <div class="card scroll"><table><thead><tr><th></th><th>Нэр</th><th>Анги</th><th>Зарагдсан</th><th>Төлөв</th><th></th></tr></thead><tbody id="dl"></tbody></table><p id="dempty" class="muted hide">Одоогоор драм алга. "+ Шинэ драм" дарж нэмнэ үү.</p></div>
   </section>
@@ -182,11 +192,15 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');i
   if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='pl')loadPlans();if(b.dataset.t==='gn')loadGenres();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays();if(b.dataset.t==='top')loadTop()};
 
 async function loadDramas(){
-  const [{data,error},pr]=await Promise.all([SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false}),SB.rpc('admin_payments',{_q:'',_lim:20000})]);
+  const [{data,error},pr,ov]=await Promise.all([SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false}),SB.rpc('admin_drama_sales'),SB.rpc('admin_md_overview')]);
   if(error)return toast(error.message);
-  const sold={},t0=new Date(new Date().setHours(0,0,0,0));
-  (pr.data||[]).filter(p=>p.status==='paid'&&p.drama_title).forEach(p=>{const r=sold[p.drama_title]=sold[p.drama_title]||{n:0,today:0,sum:0};r.n++;r.sum+=p.amount||0;if(new Date(p.paid_at||p.created_at)>=t0)r.today++});
-  const soldTd=d=>{const r=sold[d.title];return r?`<b>${r.n.toLocaleString('en-US')}</b> удаа<br><span class="muted" style="font-size:12px">${r.sum.toLocaleString('en-US')}₮ · өнөөдөр ${r.today}</span>`:'<span class="muted">0</span>'};
+  const sold={};(pr.data||[]).forEach(r=>sold[r.drama_id]={n:+r.n,today:+r.today,sum:+r.total});
+  const F=n=>Number(n||0).toLocaleString('en-US');
+  const o=ov.data||{};
+  $('ovStats').innerHTML=[['Өнөөдрийн орлого',F(o.today)+'₮',1],['Өнөөдөр төлөгдсөн',F(o.today_n)],['Өнөөдөр хүлээгдэж буй',F(o.pending)],['Нийт баталгаажсан',F(o.paid)],['Нийт орлого',F(o.total)+'₮']].map(([k,v,h])=>`<div class="st${h?' hl':''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const top=data.filter(d=>sold[d.id]).sort((a,b)=>sold[b.id].n-sold[a.id].n).slice(0,10);
+  $('ovTop').innerHTML=top.length?top.map((d,i)=>`<li><span>${i+1}. ${esc(d.title)}</span><span class="n">${F(sold[d.id].n)} удаа · ${F(sold[d.id].sum)}₮ <span class="muted" style="font-weight:500">(өнөөдөр ${sold[d.id].today})</span></span></li>`).join(''):'<li class="muted">Одоогоор борлуулалт алга.</li>';
+  const soldTd=d=>{const r=sold[d.id];return r?`<b>${r.n.toLocaleString('en-US')}</b> удаа<br><span class="muted" style="font-size:12px">${r.sum.toLocaleString('en-US')}₮ · өнөөдөр ${r.today}</span>`:'<span class="muted">0</span>'};
   $('dempty').classList.toggle('hide',data.length>0);
   $('dl').innerHTML=data.map(d=>`<tr><td>${d.poster_url?`<img class="th" src="${esc(d.poster_url)}" alt="">`:'<span class="th"></span>'}</td><td><b>${esc(d.title)}</b>${d.featured?' <span class="tag">Онцгой</span>':''}</td><td>${d.episodes?.[0]?.count??0}</td><td>${soldTd(d)}</td><td><span class="tag ${d.published?'on':''}">${d.published?'Нийтэлсэн':'Ноорог'}</span></td><td><button class="btn sm" data-ed="${d.id}">Засах</button></td></tr>`).join('');
 }
