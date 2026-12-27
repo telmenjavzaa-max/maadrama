@@ -69,11 +69,15 @@ th{color:var(--mute);font-weight:600;font-size:12px}
  <div id="s-load" class="center">Ачаалж байна…</div>
 
  <div id="s-app" class="hide">
-  <div class="tabs" role="tablist"><button class="on" data-t="dr">Драмууд</button><button data-t="pl">Багцууд</button><button data-t="gn">Төрлүүд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button><button data-t="top">Борлуулалт</button></div>
+  <div class="tabs" role="tablist"><button class="on" data-t="ov">Орлого</button><button data-t="dr">Драмууд</button><button data-t="pl">Багцууд</button><button data-t="gn">Төрлүүд</button><button data-t="vip">Эрх олгох</button><button data-t="us">Хэрэглэгчид</button><button data-t="pay">Төлбөр</button><button data-t="top">Борлуулалт</button></div>
 
-  <section id="t-dr">
+  <section id="t-ov">
+   <h2 style="margin:0">Орлого</h2>
    <div class="ovst" id="ovStats"></div>
    <div class="card"><h3 style="margin:0 0 10px">Хамгийн их зарагдсан драм</h3><ol class="toplist" id="ovTop"><li class="muted">Ачаалж байна…</li></ol></div>
+  </section>
+
+  <section id="t-dr" class="hide">
    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Драмууд</h2><button class="btn pk" id="new">+ Шинэ драм</button></div>
    <div class="card scroll"><table><thead><tr><th></th><th>Нэр</th><th>Анги</th><th>Зарагдсан</th><th>Төлөв</th><th></th></tr></thead><tbody id="dl"></tbody></table><p id="dempty" class="muted hide">Одоогоор драм алга. "+ Шинэ драм" дарж нэмнэ үү.</p></div>
   </section>
@@ -182,24 +186,29 @@ async function boot(session){
   $('who').textContent=session.user.email;$('out').classList.remove('hide');
   const {data}=await SB.rpc('is_admin');
   if(!data){location.replace('/');return}
-  show('s-app');loadDramas();
+  show('s-app');loadOverview();
 }
 let booted=false;
 SB.auth.onAuthStateChange((ev,s)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(ev==='SIGNED_IN'&&booted)return;booted=true;if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);boot(s)}});
 
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['dr','pl','gn','vip','us','pay'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));$('t-ed').classList.add('hide');
-  if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='pl')loadPlans();if(b.dataset.t==='gn')loadGenres();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays();if(b.dataset.t==='top')loadTop()};
+  ['ov','dr','pl','gn','vip','us','pay','top'].forEach(t=>$('t-'+t)&&$('t-'+t).classList.toggle('hide',t!==b.dataset.t));$('t-ed').classList.add('hide');
+  if(b.dataset.t==='ov')loadOverview();if(b.dataset.t==='dr')loadDramas();if(b.dataset.t==='pl')loadPlans();if(b.dataset.t==='gn')loadGenres();if(b.dataset.t==='us')loadUsers();if(b.dataset.t==='pay')loadPays();if(b.dataset.t==='top')loadTop()};
 
-async function loadDramas(){
-  const [{data,error},pr,ov]=await Promise.all([SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false}),SB.rpc('admin_drama_sales'),SB.rpc('admin_md_overview')]);
-  if(error)return toast(error.message);
-  const sold={};(pr.data||[]).forEach(r=>sold[r.drama_id]={n:+r.n,today:+r.today,sum:+r.total});
+async function loadOverview(){
   const F=n=>Number(n||0).toLocaleString('en-US');
+  const [ov,pr,dr]=await Promise.all([SB.rpc('admin_md_overview'),SB.rpc('admin_drama_sales'),SB.from('dramas').select('id,title')]);
+  if(ov.error)return toast(ov.error.message);
   const o=ov.data||{};
   $('ovStats').innerHTML=[['Өнөөдрийн орлого',F(o.today)+'₮',1],['Өнөөдөр төлөгдсөн',F(o.today_n)],['Өнөөдөр хүлээгдэж буй',F(o.pending)],['Нийт баталгаажсан',F(o.paid)],['Нийт орлого',F(o.total)+'₮']].map(([k,v,h])=>`<div class="st${h?' hl':''}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-  const top=data.filter(d=>sold[d.id]).sort((a,b)=>sold[b.id].n-sold[a.id].n).slice(0,10);
-  $('ovTop').innerHTML=top.length?top.map((d,i)=>`<li><span>${i+1}. ${esc(d.title)}</span><span class="n">${F(sold[d.id].n)} удаа · ${F(sold[d.id].sum)}₮ <span class="muted" style="font-weight:500">(өнөөдөр ${sold[d.id].today})</span></span></li>`).join(''):'<li class="muted">Одоогоор борлуулалт алга.</li>';
+  const t={};(dr.data||[]).forEach(d=>t[d.id]=d.title);
+  const top=(pr.data||[]).map(r=>({t:t[r.drama_id]||('#'+r.drama_id),n:+r.n,sum:+r.total,today:+r.today})).sort((a,b)=>b.n-a.n).slice(0,10);
+  $('ovTop').innerHTML=top.length?top.map((r,i)=>`<li><span>${i+1}. ${esc(r.t)}</span><span class="n">${F(r.n)} удаа · ${F(r.sum)}₮ <span class="muted" style="font-weight:500">(өнөөдөр ${r.today})</span></span></li>`).join(''):'<li class="muted">Одоогоор борлуулалт алга.</li>';
+}
+async function loadDramas(){
+  const [{data,error},pr]=await Promise.all([SB.from('dramas').select('id,title,poster_url,published,featured,sort,episodes(count)').order('sort').order('id',{ascending:false}),SB.rpc('admin_drama_sales')]);
+  if(error)return toast(error.message);
+  const sold={};(pr.data||[]).forEach(r=>sold[r.drama_id]={n:+r.n,today:+r.today,sum:+r.total});
   const soldTd=d=>{const r=sold[d.id];return r?`<b>${r.n.toLocaleString('en-US')}</b> удаа<br><span class="muted" style="font-size:12px">${r.sum.toLocaleString('en-US')}₮ · өнөөдөр ${r.today}</span>`:'<span class="muted">0</span>'};
   $('dempty').classList.toggle('hide',data.length>0);
   $('dl').innerHTML=data.map(d=>`<tr><td>${d.poster_url?`<img class="th" src="${esc(d.poster_url)}" alt="">`:'<span class="th"></span>'}</td><td><b>${esc(d.title)}</b>${d.featured?' <span class="tag">Онцгой</span>':''}</td><td>${d.episodes?.[0]?.count??0}</td><td>${soldTd(d)}</td><td><span class="tag ${d.published?'on':''}">${d.published?'Нийтэлсэн':'Ноорог'}</span></td><td><button class="btn sm" data-ed="${d.id}">Засах</button></td></tr>`).join('');
