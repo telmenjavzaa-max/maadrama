@@ -315,8 +315,15 @@ $('vg').onclick=async()=>{const em=$('ve').value.trim();if(!em)return;$('vg').di
 
 let uqT;$('uq').oninput=()=>{clearTimeout(uqT);uqT=setTimeout(loadUsers,300)};
 async function loadUsers(){$('ul').innerHTML='<tr><td colspan="5" class="muted">Ачаалж байна…</td></tr>';const {data,error}=await SB.rpc('admin_users',{_q:$('uq').value.trim(),_lim:5000});if(error)return toast(error.message);
-  $('ucnt').textContent=data.length+' хэрэглэгч';$('ul').innerHTML=data.map(u=>{const v=u.vip_until&&new Date(u.vip_until)>new Date();return`<tr><td>${esc(u.email||'—')}</td><td>${fmt(u.created_at)}</td><td>${fmt(u.last_sign_in_at)}</td><td>${v?`<span class="tag on">${fmt(u.vip_until)}</span>`:'—'}</td><td>${u.email?`<button class="btn sm" data-g="${esc(u.email)}">Эрх олгох</button>`:''}</td></tr>`}).join('')}
-$('ul').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;$('ve').value=b.dataset.g;document.querySelector('.tabs [data-t=vip]').click()};
+  $('ucnt').textContent=data.length+' хэрэглэгч';$('ul').innerHTML=data.map(u=>{const v=u.vip_until&&new Date(u.vip_until)>new Date();return`<tr><td>${esc(u.email||'—')}</td><td>${fmt(u.created_at)}</td><td>${fmt(u.last_sign_in_at)}</td><td>${v?`<span class="tag on">${fmt(u.vip_until)}</span>`:'—'}</td><td style="white-space:nowrap">${u.email?`<button class="btn sm" data-g="${esc(u.email)}">Эрх олгох</button>`:''} <button class="btn sm" style="color:#ff8c95;border-color:#ff8c9566" data-rv="${u.id}" data-em="${esc(u.email||'')}">Эрх цуцлах</button></td></tr>`}).join('')}
+$('ul').onclick=async e=>{const rv=e.target.closest('[data-rv]');if(rv){
+  const {data:act,error:e1}=await SB.from('entitlements').select('id,drama_id,expires_at').eq('user_id',rv.dataset.rv).gt('expires_at',new Date().toISOString());
+  if(e1)return toast(e1.message);if(!act.length)return toast('Идэвхтэй эрх алга');
+  const vip=act.filter(x=>!x.drama_id).length,dr=act.length-vip;
+  if(!confirm(`${rv.dataset.em||'Энэ хэрэглэгч'}-ийн идэвхтэй ${vip?vip+' багц':''}${vip&&dr?', ':''}${dr?dr+' драмын түрээс':''} эрхийг одоо цуцлах уу?\nБуцаах боломжгүй (дахин эрх олгож болно).`))return;
+  rv.disabled=true;const {error}=await SB.from('entitlements').update({expires_at:new Date().toISOString()}).in('id',act.map(x=>x.id));rv.disabled=false;
+  toast(error?error.message:'Эрх цуцлагдлаа');if(!error)loadUsers();return}
+  const b=e.target.closest('[data-g]');if(!b)return;$('ve').value=b.dataset.g;document.querySelector('.tabs [data-t=vip]').click()};
 
 $('tper').onchange=()=>loadTop();
 async function loadTop(){$('tl').innerHTML='<tr><td colspan="7" class="muted">Ачаалж байна…</td></tr>';const {data,error}=await SB.rpc('admin_payments',{_q:'',_lim:20000});if(error)return toast(error.message);
