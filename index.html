@@ -183,7 +183,9 @@ body.w #watch{display:block}body.w main{display:none}
 .player .bar2 i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25);position:relative}
 .player .bar2 i::before{content:"";position:absolute;inset:0;width:12%;background:var(--pink);border-radius:4px}
 .lock{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(10,4,8,.55);backdrop-filter:blur(18px)}
-.player.locked .lock{display:flex}.player.vid .play,.player.vid .bar2,.player.vid .cc{display:none}.player.locked .play,.player.locked .bar2{display:none}
+.player.locked .lock{display:flex}.player.vid .play,.player.vid .bar2,.player.vid .cc{display:none}
+.epnav{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}.epnav button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer;backdrop-filter:blur(4px)}.epnav button:disabled{opacity:.25;cursor:default}
+.eptoast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:7;background:rgba(0,0,0,.7);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;pointer-events:none;transition:opacity .4s}.player.locked .play,.player.locked .bar2{display:none}
 .lock .li2{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.5);color:var(--pink2);margin-bottom:14px}
 .lock h3{font-size:24px;font-weight:800}
 .lock p{color:#e3d3dc;margin:8px 0 18px;font-size:14px}
@@ -208,7 +210,7 @@ body.w #watch{display:block}body.w main{display:none}
 <section id="watch"><div class="wrap">
  <div class="wh"><div><div class="kick">MAADRAMA ORIGINAL</div><h1 id="wt"></h1><span class="vw" style="margin-top:12px">👁 <span id="wv"></span> үзэлт</span></div>
   <div class="acts"><button class="pill" id="like">♡ <span>0</span></button><button class="pill" id="share">Хуваалцах</button></div></div>
- <div class="stage"><div class="player" id="pl"><div class="bgp" id="pbg"></div><button class="pill cc">CC MN</button><button class="play" aria-label="Тоглуулах">▶</button><div class="bar2"><span id="pt">0:00</span><i></i><span>2:13</span></div>
+ <div class="stage"><div class="player" id="pl"><div class="bgp" id="pbg"></div><div class="epnav"><button type="button" id="epPrev" aria-label="Өмнөх анги">▲</button><button type="button" id="epNext" aria-label="Дараагийн анги">▼</button></div><button class="pill cc">CC MN</button><button class="play" aria-label="Тоглуулах">▶</button><div class="bar2"><span id="pt">0:00</span><i></i><span>2:13</span></div>
   <div class="lock"><span class="li2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 id="lt"></h3><p id="lp"></p><button class="pill" data-buy>♛ Эрх авах</button><small id="lpr">Бүх драм · QPay-ээр</small><button class="back" id="ep1">1-р ангийг үзэх</button></div>
  </div></div>
  <div class="card"><div class="eh"><div><h2>Ангиуд</h2><small>Нийт <span id="en"></span> анги</small></div><span class="pill cur" id="ec">1-р анги</span></div><div class="eps" id="eps"></div></div>
@@ -302,21 +304,43 @@ let cur={d:0,e:1,n:45};
 const SYN=["Гэрээгээр гэрлэсэн хоёр хүний хооронд үүссэн жинхэнэ хайрын түүх. Нууц, өшөө, атаархал дунд тэд бие биеэ хамгаалж сурна.","Хууртагдсан бүсгүй өшөөгөө авахаар шийдсэн ч төлөвлөгөө нь түүнийг хамгийн их үзэн яддаг хүнтэй нь ойртуулна.","Эргэн төрсөн хатан өнгөрсөн амьдралынхаа алдааг засаж, хувь заяагаа өөрөө бичихээр шийднэ."];
 const emb=u=>{let m;u=String(u||'').trim();if(m=u.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i))u=m[1];u=u.replace(/&amp;/g,'&');
  if(m=u.match(/(?:iframe|player)\.mediadelivery\.net\/(?:embed|play)\/(\d+)\/([0-9a-f-]{36})/i))return{f:`https://player.mediadelivery.net/embed/${m[1]}/${m[2]}?autoplay=true&preload=true&responsive=true`};if(m=u.match(/kinescope\.io\/(?:embed\/)?([\w-]+)/))return{f:'https://kinescope.io/embed/'+m[1]+'?autoplay=1'};if(m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/))return{f:'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&playsinline=1'};if(/\.(mp4|webm|m3u8)(\?|$)/i.test(u))return{v:u};return{f:u}};
+
+const PK='md_prog';const prog=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(_){return{}}};
+const saveProg=(e,t,keep)=>{if(!LIVE||!LIVE[cur.d])return;try{const p=prog(),id=LIVE[cur.d].id,o=p[id];if(keep&&o&&o.e===e&&o.t)return;p[id]={e,t:Math.floor(t||0),at:Date.now()};localStorage.setItem(PK,JSON.stringify(p))}catch(_){}};
+let seekNext=0;const ldS={};const ldScript=src=>ldS[src]||(ldS[src]=new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.async=true;x.onload=ok;x.onerror=no;document.head.appendChild(x)}));
+const epToast=m=>{const pl=document.getElementById('pl');let t=pl.querySelector('.eptoast');if(!t){t=document.createElement('div');t.className='eptoast';pl.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2600)};
+const goEp=d=>{const n=cur.e+d;if(n>=1&&n<=cur.n){play(n);epToast(n+'-р анги')}};
+const mount=(pg,v,tk)=>{const sk=seekNext;seekNext=0;let last=0;
+ const onT=(s)=>{if(tk!==ptok||!(s>0))return;if(Math.abs(s-last)>=5){last=s;saveProg(cur.e,s)}};
+ const onEnd=()=>{if(tk!==ptok)return;if(cur.e<cur.n){saveProg(cur.e+1,0);play(cur.e+1);epToast((cur.e)+'-р анги')}else saveProg(cur.e,0)};
+ const ifr=src=>{pg.innerHTML=`<iframe src="${encodeURI(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`;return pg.firstChild};
+ if(v.v){pg.innerHTML=`<video src="${encodeURI(v.v)}" controls autoplay playsinline style="width:100%;height:100%"></video>`;const el=pg.firstChild;el.addEventListener('loadedmetadata',()=>{if(sk>3&&sk<el.duration-10)el.currentTime=sk},{once:true});el.addEventListener('timeupdate',()=>onT(el.currentTime));el.addEventListener('ended',onEnd);return}
+ let m=v.f.match(/kinescope\.io\/embed\/([\w-]+)/);
+ if(m){const box=document.createElement('div');box.style.cssText='width:100%;height:100%';pg.innerHTML='';pg.appendChild(box);let done=false;
+  const fb=setTimeout(()=>{if(!done&&tk===ptok){done=true;ifr(v.f+(sk>3?'&t='+Math.floor(sk):''))}},6000);
+  ldScript('https://player.kinescope.io/latest/iframe.player.js').then(async()=>{for(let k=0;k<40&&!(window.Kinescope&&Kinescope.IframePlayer);k++)await new Promise(r=>setTimeout(r,100));if(done||tk!==ptok)return;
+   const pl=await Kinescope.IframePlayer.create(box,{url:'https://kinescope.io/'+m[1],size:{width:'100%',height:'100%'},behavior:{autoPlay:true,playsInline:true},behaviour:{autoPlay:true,playsInline:true}});if(done||tk!==ptok){try{pl.destroy()}catch(_){}return}done=true;clearTimeout(fb);
+   const E=pl.Events;pl.on(E.TimeUpdate,ev=>onT(ev.data&&ev.data.currentTime));pl.on(E.Ended,onEnd);if(sk>3)pl.once?pl.once(E.Loaded,()=>pl.seekTo(sk)):setTimeout(()=>pl.seekTo(sk),1500)}).catch(()=>{if(!done&&tk===ptok){done=true;clearTimeout(fb);ifr(v.f)}});return}
+ const el=ifr(v.f);
+ if(/mediadelivery\.net/.test(v.f))ldScript('https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js').then(()=>{if(tk!==ptok||!window.playerjs)return;const p=new playerjs.Player(el);p.on('ready',()=>{p.on('timeupdate',d=>onT(d&&d.seconds));p.on('ended',onEnd);if(sk>3)p.setCurrentTime(sk)})}).catch(()=>{})};
 let ptok=0;
 const play=async e=>{cur.e=e;wEp=null;const pl=document.getElementById('pl'),pg=document.getElementById('pbg');pl.classList.remove('vid');pg.innerHTML='';pg.style.cssText=pb(cur.d);
  let lockd=e>1;
  if(LIVE){const d=LIVE[cur.d],ep=d.eps[e-1],nf=d.eps.filter(x=>!x.is_free).length,tk=++ptok;lockd=false;
   if(ep){const r=SB?await SB.from('episode_videos').select('video_url').eq('episode_id',ep.id).maybeSingle():{data:null};if(tk!==ptok)return;
-   if(r.data&&r.data.video_url){const v=emb(r.data.video_url);pg.style.cssText='background:#000';pg.innerHTML=v.v?`<video src="${encodeURI(v.v)}" controls autoplay playsinline style="width:100%;height:100%"></video>`:`<iframe src="${encodeURI(v.f)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`;pl.classList.add('vid');wEp=ep.id;logW(0)}
+   if(r.data&&r.data.video_url){const v=emb(r.data.video_url);pg.style.cssText='background:#000';mount(pg,v,tk);pl.classList.add('vid');wEp=ep.id;logW(0)}
    else if(!ep.is_free)lockd=true;}
   document.getElementById('lp').textContent=(d.eps.length-nf)+' анги үнэгүй. Үлдсэн '+nf+' ангийг эрх авч үзнэ.'}
  else document.getElementById('lp').textContent='1-р анги үнэгүй. Үлдсэн '+(cur.n-1)+' ангийг эрх авч үзнэ.';
- pl.classList.toggle('locked',lockd);document.getElementById('lt').textContent=e+'-р анги түгжээтэй';document.getElementById('ec').textContent=e+'-р анги';document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.e===e))};
+ pl.classList.toggle('locked',lockd);document.getElementById('lt').textContent=e+'-р анги түгжээтэй';document.getElementById('ec').textContent=e+'-р анги';document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.e===e));document.getElementById('epPrev').disabled=e<=1;document.getElementById('epNext').disabled=e>=cur.n;saveProg(e,0,true)};
 let wEp=null;const logW=s=>{if(SB&&me&&wEp)SB.rpc('log_watch',{_ep:wEp,_sec:s}).then(()=>{},()=>{})};
 setInterval(()=>{if(wEp&&document.visibilityState==='visible'&&document.body.classList.contains('w')&&document.getElementById('pl').classList.contains('vid'))logW(30)},30000);
-const openW=i=>{cur={d:i,e:1,n:LIVE?LIVE[i].eps.length:30+(i*7)%40};track('ViewContent',{content_name:T[i]||'',content_type:'video'});document.body.classList.add('w');document.getElementById('wt').textContent=T[i];document.getElementById('wv').textContent=views(i+11);document.getElementById('pbg').style.cssText=pb(i);document.getElementById('en').textContent=cur.n;document.getElementById('syn').textContent=LIVE?([LIVE[i].year,LIVE[i].duration].filter(Boolean).join(' · ')+(LIVE[i].year||LIVE[i].duration?'\n':'')+(LIVE[i].synopsis||'')):SYN[i%3];document.getElementById('eps').innerHTML=Array.from({length:cur.n},(_,k)=>{const lk=LIVE?!LIVE[i].eps[k].is_free:k>0;return`<button class="ep" data-e="${k+1}" aria-label="${k+1}-р анги">${k+1}${lk?'<span class="cr" aria-hidden="true">♛</span>':''}</button>`}).join('');play(1);scrollTo(0,0)};
+const openW=i=>{cur={d:i,e:1,n:LIVE?LIVE[i].eps.length:30+(i*7)%40};track('ViewContent',{content_name:T[i]||'',content_type:'video'});document.body.classList.add('w');document.getElementById('wt').textContent=T[i];document.getElementById('wv').textContent=views(i+11);document.getElementById('pbg').style.cssText=pb(i);document.getElementById('en').textContent=cur.n;document.getElementById('syn').textContent=LIVE?([LIVE[i].year,LIVE[i].duration].filter(Boolean).join(' · ')+(LIVE[i].year||LIVE[i].duration?'\n':'')+(LIVE[i].synopsis||'')):SYN[i%3];document.getElementById('eps').innerHTML=Array.from({length:cur.n},(_,k)=>{const lk=LIVE?!LIVE[i].eps[k].is_free:k>0;return`<button class="ep" data-e="${k+1}" aria-label="${k+1}-р анги">${k+1}${lk?'<span class="cr" aria-hidden="true">♛</span>':''}</button>`}).join('');const rp=LIVE&&prog()[LIVE[i].id];if(rp&&rp.e>=1&&rp.e<=cur.n&&(rp.e>1||rp.t>3)){seekNext=rp.t||0;play(rp.e);epToast(rp.e+'-р ангиас үргэлжлүүлж байна')}else play(1);scrollTo(0,0)};
 document.getElementById('eps').addEventListener('click',e=>{const b=e.target.closest('.ep');if(b){play(+b.dataset.e);document.getElementById('pl').scrollIntoView({behavior:'smooth',block:'center'})}});
 document.getElementById('ep1').addEventListener('click',()=>play(1));
+document.getElementById('epPrev').addEventListener('click',()=>goEp(-1));document.getElementById('epNext').addEventListener('click',()=>goEp(1));
+addEventListener('keydown',e=>{if(!document.body.classList.contains('w')||/INPUT|TEXTAREA/.test((e.target.tagName||'')))return;if(e.key==='ArrowDown'){e.preventDefault();goEp(1)}else if(e.key==='ArrowUp'){e.preventDefault();goEp(-1)}});
+(()=>{const st=document.getElementById('pl');let y0=null,x0=0;st.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});st.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0,dx=e.changedTouches[0].clientX-x0;y0=null;if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.5)goEp(dy<0?1:-1)},{passive:true})})();
 document.getElementById('like').addEventListener('click',e=>{const sp=e.currentTarget.querySelector('span');sp.textContent=+sp.textContent?0:1});
 const route=()=>{const m=location.hash.match(/^#watch-(\d+)$/);if(m)openW(+m[1]%T.length);else document.body.classList.remove('w')};
 addEventListener('hashchange',route);route();
