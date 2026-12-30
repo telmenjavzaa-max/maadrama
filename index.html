@@ -285,7 +285,10 @@ const hd=document.getElementById('hdots');if(hd){const n=Math.min(6,T.length);hd
 ago=["Өнөөдөр","Өчигдөр","Уржигдар","3 хоногийн өмнө","5 хоногийн өмнө"];
 row=(id,off,ord)=>{const idx=ord||T.map((_,k)=>(k+off)%T.length);document.getElementById(id).innerHTML=idx.slice(0,12).map((j,i)=>{const t=T[j];const[b,c]=B[(i+off)%3];return`<a class="c" href="#watch-${j}"><div class="p" style="${pb(j)}">${bdg(j,b,c)}</div><div class="ct"><h3>${esc(t)}</h3><small>${LIVE?esc(meta(LIVE[j])):''}</small></div></a>`}).join('')};
 const byViews=()=>LIVE?LIVE.map((d,i)=>[d.views||0,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):null;
-row('r1',0);row('r3',9,byViews());row('r4',13);
+const byNew=()=>LIVE?LIVE.map((d,i)=>[String(d.created_at||''),d.id,i]).sort((a,b)=>b[0].localeCompare(a[0])||b[1]-a[1]).map(x=>x[2]):null;
+let POP=null;const paintPop=async()=>{if(!LIVE||!SB)return;if(!POP){const{data}=await SB.rpc('top_dramas',{_days:3650});POP={};(data||[]).forEach(r=>POP[r.drama_id]=+r.n||0)}
+ const idx=LIVE.map((d,i)=>[POP[d.id]||0,d.views||0,i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]||a[2]-b[2]).map(x=>x[2]);row('r3',9,idx)};
+row('r1',0,byNew());row('r3',9,byViews());row('r4',13);paintPop();
 document.getElementById('list').innerHTML=T.map((t,i)=>`<a class="li" href="#watch-${i}"><span class="n">${i+1}</span><span class="th" style="${pb(i)}"></span><span><b>${t}</b></span></a>`).join('');
 
 row('r5',3);};
