@@ -289,16 +289,16 @@ ago=["Өнөөдөр","Өчигдөр","Уржигдар","3 хоногийн ө
 row=(id,off,ord)=>{const idx=ord||T.map((_,k)=>(k+off)%T.length);document.getElementById(id).innerHTML=idx.slice(0,12).map((j,i)=>{const t=T[j];const[b,c]=B[(i+off)%3];return`<a class="c" href="#watch-${j}"><div class="p" style="${pb(j)}">${bdg(j,b,c)}</div><div class="ct"><h3>${esc(t)}</h3><small>${LIVE?esc(meta(LIVE[j])):''}</small></div></a>`}).join('')};
 const byViews=()=>LIVE?LIVE.map((d,i)=>[d.views||0,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):null;
 const byNew=()=>LIVE?LIVE.map((d,i)=>[String(d.created_at||''),d.id,i]).sort((a,b)=>b[0].localeCompare(a[0])||b[1]-a[1]).map(x=>x[2]):null;
-let POP=null;const paintPop=async()=>{if(!LIVE||!SB)return;if(!POP){const{data}=await SB.rpc('top_dramas',{_days:3650});POP={};(data||[]).forEach(r=>POP[r.drama_id]=+r.n||0)}
+let POP=null;const paintPop=async()=>{if(!LIVE||!SB)return;if(!POP){const data=await topD(3650);POP={};(data||[]).forEach(r=>POP[r.drama_id]=+r.n||0)}
  const idx=LIVE.map((d,i)=>[POP[d.id]||0,d.views||0,i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]||a[2]-b[2]).map(x=>x[2]);row('r3',9,idx)};
 row('r1',0,byNew());row('r3',9,byViews());row('r4',13);paintPop();
 document.getElementById('list').innerHTML=T.map((t,i)=>`<a class="li" href="#watch-${i}"><span class="n">${i+1}</span><span class="th" style="${pb(i)}"></span><span><b>${t}</b></span></a>`).join('');
 
 row('r5',3);};
 render();
-let rankDays=1;
+let rankDays=1;const topD=async days=>{const k='md_top_'+days;try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c&&Date.now()-c.t<15*60000)return c.d}catch(_){}const{data}=await SB.rpc('top_dramas',{_days:days});try{if(data)localStorage.setItem(k,JSON.stringify({t:Date.now(),d:data}))}catch(_){}return data||[]};
 const paintRank=async days=>{rankDays=days;const h=document.querySelector('#rank h2');if(h)h.textContent={1:'Өнөөдрийн',7:'7 хоногийн',30:'Сарын',365:'Жилийн'}[days]+' хамгийн их үзсэн';if(!LIVE||!SB)return;
- const{data}=await SB.rpc('top_dramas',{_days:days});if(days!==rankDays)return;const cnt={};(data||[]).forEach(r=>cnt[r.drama_id]=r.n);
+ const data=await topD(days);if(days!==rankDays)return;const cnt={};(data||[]).forEach(r=>cnt[r.drama_id]=r.n);
  const ord=LIVE.map((d,i)=>[cnt[d.id]||0,d.views||0,i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).slice(0,20);
  document.getElementById('list').innerHTML=ord.map(([n,_,i],k)=>`<a class="li" href="#watch-${i}"><span class="n">${k+1}</span><span class="th" style="${pb(i)}"></span><span><b>${esc(LIVE[i].title)}</b><small>${n?n.toLocaleString('en-US')+' хүн үзсэн':esc(meta(LIVE[i]))}</small></span></a>`).join('')};
 let cur={d:0,e:1,n:45};
@@ -336,7 +336,7 @@ const play=async e=>{cur.e=e;wEp=null;const pl=document.getElementById('pl'),pg=
  else document.getElementById('lp').textContent='1-р анги үнэгүй. Үлдсэн '+(cur.n-1)+' ангийг эрх авч үзнэ.';
  pl.classList.toggle('locked',lockd);document.getElementById('lt').textContent=e+'-р анги түгжээтэй';document.getElementById('ec').textContent=e+'-р анги';document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.e===e));document.getElementById('epPrev').disabled=e<=1;document.getElementById('epNext').disabled=e>=cur.n;saveProg(e,0,true)};
 let wEp=null;const logW=s=>{if(SB&&me&&wEp)SB.rpc('log_watch',{_ep:wEp,_sec:s}).then(()=>{},()=>{})};
-setInterval(()=>{if(wEp&&document.visibilityState==='visible'&&document.body.classList.contains('w')&&document.getElementById('pl').classList.contains('vid'))logW(30)},30000);
+setInterval(()=>{if(wEp&&document.visibilityState==='visible'&&document.body.classList.contains('w')&&document.getElementById('pl').classList.contains('vid'))logW(120)},120000);
 const openW=i=>{cur={d:i,e:1,n:LIVE?LIVE[i].eps.length:30+(i*7)%40};track('ViewContent',{content_name:T[i]||'',content_type:'video'});document.body.classList.add('w');document.getElementById('wt').textContent=T[i];document.getElementById('wv').textContent=views(i+11);document.getElementById('pbg').style.cssText=pb(i);document.getElementById('en').textContent=cur.n;document.getElementById('syn').textContent=LIVE?([LIVE[i].year,LIVE[i].duration].filter(Boolean).join(' · ')+(LIVE[i].year||LIVE[i].duration?'\n':'')+(LIVE[i].synopsis||'')):SYN[i%3];document.getElementById('eps').innerHTML=Array.from({length:cur.n},(_,k)=>{const lk=LIVE?!LIVE[i].eps[k].is_free:k>0;return`<button class="ep" data-e="${k+1}" aria-label="${k+1}-р анги">${k+1}${lk?'<span class="cr" aria-hidden="true">♛</span>':''}</button>`}).join('');const rp=LIVE&&prog()[LIVE[i].id];if(rp&&rp.e>=1&&rp.e<=cur.n&&(rp.e>1||rp.t>3)){seekNext=rp.t||0;play(rp.e);epToast(rp.e+'-р ангиас үргэлжлүүлж байна')}else play(1);scrollTo(0,0)};
 document.getElementById('eps').addEventListener('click',e=>{const b=e.target.closest('.ep');if(b){play(+b.dataset.e);document.getElementById('pl').scrollIntoView({behavior:'smooth',block:'center'})}});
 document.getElementById('ep1').addEventListener('click',()=>play(1));
