@@ -364,7 +364,7 @@ $i('lf').addEventListener('submit',async e=>{e.preventDefault();if(!SB)return;co
  if(pin.length!==4){ln.textContent='4 оронтой PIN кодоо оруулна уу. Анх удаа бол «Бүртгэл үүсгэх» дарна уу.';$i('pin').focus();return}
  const b=$i('phb');b.disabled=true;ln.textContent='Нэвтэрч байна…';
  const{error}=await SB.auth.signInWithPassword({phone:'+976'+v,password:pinPw(pin)});b.disabled=false;
- if(error){ln.textContent='Дугаар эсвэл PIN буруу байна. Анх удаа бол «Бүртгэл үүсгэх», PIN мартсан бол «PIN мартсан» дарна уу.';return}
+ if(error){if(/rate|seconds|timeout|fetch|network|50\d/i.test(error.message+' '+(error.status||''))){ln.textContent='Сервер түр завгүй байна. Хэдэн секундийн дараа дахин оролдоно уу.';return}ln.innerHTML='Дугаар эсвэл PIN буруу байна.<br><button type="button" class="pill" id="fpin" style="margin-top:8px;border-color:var(--gold);color:var(--gold)">PIN мартсан → SMS-ээр шинэ PIN үүсгэх</button>';$i('fpin').onclick=()=>$i('sms').click();return}
  ln.textContent='';$i('pin').value='';dlg.close()});
 // Анх удаа / PIN мартсан → SMS код
 $i('sms').addEventListener('click',async()=>{if(!SB)return;const v=phVal();if(!v)return;const b=$i('sms');b.disabled=true;ln.textContent='Код илгээж байна…';
@@ -374,14 +374,14 @@ $i('sms').addEventListener('click',async()=>{if(!SB)return;const v=phVal();if(!v
 document.getElementById('of').addEventListener('submit',async e=>{e.preventDefault();const t=document.getElementById('otp').value.replace(/\D/g,'');if(t.length<4){ln.textContent='Кодоо оруулна уу.';return}
  const b=document.getElementById('otb');b.disabled=true;ln.textContent='Шалгаж байна…';pinMode=true;
  const{error}=await SB.auth.verifyOtp({phone:'+976'+phNum,token:t,type:'sms'});b.disabled=false;
- if(error){pinMode=false;paint();ln.textContent='Код буруу эсвэл хугацаа нь дууссан байна.';return}
+ if(error){pinMode=false;paint();ln.innerHTML='Код буруу эсвэл хугацаа нь дууссан байна.<br><button type="button" class="pill" id="rsms" style="margin-top:8px">Шинэ код авах</button>';$i('rsms').onclick=()=>{showF('lf');$i('ph').value=phNum;$i('sms').click()};return}
  $i('otp').value='';showF('pf');paint();$i('pin1').value=$i('pin2').value='';$i('pin1').focus();ln.textContent='Дугаар баталгаажлаа. Одоо 4 оронтой PIN кодоо үүсгэнэ үү.'});
 $i('pf').addEventListener('submit',async e=>{e.preventDefault();const p1=$i('pin1').value.replace(/\D/g,''),p2=$i('pin2').value.replace(/\D/g,'');
  if(p1.length!==4){ln.textContent='4 оронтой тоо оруулна уу.';return}if(p1!==p2){ln.textContent='Хоёр PIN код таарахгүй байна.';return}
  if(/^(\d)\1{3}$/.test(p1)||'0123456789'.includes(p1)||'9876543210'.includes(p1)){ln.textContent='Хэт амархан PIN байна (1111, 1234 гэх мэт). Өөр код сонгоно уу.';return}
  const b=$i('pfb');b.disabled=true;ln.textContent='Хадгалж байна…';
  const{error}=await SB.auth.updateUser({password:pinPw(p1),data:{has_pin:true}});b.disabled=false;
- if(error){ln.textContent='PIN хадгалж чадсангүй: '+error.message;return}
+ if(error&&!/same|different from the old/i.test(error.message)){ln.textContent='PIN хадгалж чадсангүй: '+error.message;return}
  pinMode=false;ln.textContent='';showF('lf');paint();dlg.close()});
 $i('tosu').addEventListener('click',()=>{showF('sf');$i('sph').value=$i('ph').value;$i('sp1').value=$i('sp2').value='';ln.textContent='';($i('sph').value?$i('sp1'):$i('sph')).focus()});
 $i('splo').addEventListener('click',()=>{showF('lf');ln.textContent=''});
