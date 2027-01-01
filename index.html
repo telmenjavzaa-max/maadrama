@@ -177,6 +177,7 @@ body.w #watch{display:block}body.w main{display:none}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:18px;margin:16px 0}
 .stage{display:flex;justify-content:center;background:#000;border-radius:22px;padding:18px 0;border:1px solid var(--line);margin-top:14px}
 .player{position:relative;width:min(100%,400px);aspect-ratio:9/16;border-radius:18px;overflow:hidden}
+.wm{position:absolute;z-index:5;pointer-events:none;color:rgba(255,255,255,.55);font:700 14px/1 Manrope,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.8);letter-spacing:1px;transition:left 1.2s,top 1.2s;white-space:nowrap}
 .player .bgp{position:absolute;inset:0}
 .player .cc{position:absolute;top:14px;right:14px;z-index:3;min-height:36px;padding:0 12px;background:rgba(0,0,0,.55);border-color:transparent;font-size:13px}
 .player .play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,45,138,.9);color:#fff;font-size:28px;z-index:2;box-shadow:0 0 40px rgba(255,45,138,.6)}
@@ -311,7 +312,9 @@ const saveProg=(e,t,keep)=>{if(!LIVE||!LIVE[cur.d])return;try{const p=prog(),id=
 let seekNext=0;const ldS={};const ldScript=src=>ldS[src]||(ldS[src]=new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.async=true;x.onload=ok;x.onerror=no;document.head.appendChild(x)}));
 const epToast=m=>{const pl=document.getElementById('pl');let t=pl.querySelector('.eptoast');if(!t){t=document.createElement('div');t.className='eptoast';pl.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2600)};
 const goEp=d=>{const n=cur.e+d;if(n>=1&&n<=cur.n){play(n);epToast(n+'-р анги')}};
-const mount=(pg,v,tk)=>{const sk=seekNext;seekNext=0;let last=0;
+const wmText=()=>{if(!me)return'';const ph=String(me.phone||'').replace(/^976/,'');return ph?ph:(me.email||'ID '+String(me.id).slice(0,6))};
+const wmPaint=()=>{const pl=document.getElementById('pl');if(!pl)return;let w=pl.querySelector('.wm');const t=wmText();if(!t){if(w)w.remove();return}if(!w){w=document.createElement('div');w.className='wm';pl.appendChild(w)}w.textContent=t;const mv=()=>{w.style.left=(8+Math.random()*50)+'%';w.style.top=(10+Math.random()*70)+'%'};mv();clearInterval(w._i);w._i=setInterval(mv,7000)};
+const mount=(pg,v,tk)=>{wmPaint();const sk=seekNext;seekNext=0;let last=0;
  const onT=(s)=>{if(tk!==ptok||!(s>0))return;if(s>maxT)maxT=s;if(Math.abs(s-last)>=5){last=s;saveProg(cur.e,s)}};
  const t0=Date.now();let maxT=0,dur=0;const onEnd=()=>{if(tk!==ptok)return;if(Date.now()-t0<8000||(dur&&maxT<dur-8)||(!dur&&maxT<20))return;if(cur.e<cur.n){saveProg(cur.e+1,0);play(cur.e+1);epToast((cur.e)+'-р анги')}else saveProg(cur.e,0)};
  const ifr=src=>{pg.innerHTML=`<iframe src="${encodeURI(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`;return pg.firstChild};
@@ -320,7 +323,7 @@ const mount=(pg,v,tk)=>{const sk=seekNext;seekNext=0;let last=0;
  if(m){const box=document.createElement('div');box.style.cssText='width:100%;height:100%';pg.innerHTML='';pg.appendChild(box);let done=false;
   const fb=setTimeout(()=>{if(!done&&tk===ptok){done=true;ifr(v.f+(sk>3?'&t='+Math.floor(sk):''))}},6000);
   ldScript('https://player.kinescope.io/latest/iframe.player.js').then(async()=>{for(let k=0;k<40&&!(window.Kinescope&&Kinescope.IframePlayer);k++)await new Promise(r=>setTimeout(r,100));if(done||tk!==ptok)return;
-   const pl=await Kinescope.IframePlayer.create(box,{url:'https://kinescope.io/'+m[1],size:{width:'100%',height:'100%'},behavior:{autoPlay:true,playsInline:true,localStorage:false},behaviour:{autoPlay:true,playsInline:true,localStorage:false}});if(done||tk!==ptok){try{pl.destroy()}catch(_){}return}done=true;clearTimeout(fb);
+   const pl=await Kinescope.IframePlayer.create(box,{url:'https://kinescope.io/'+m[1],size:{width:'100%',height:'100%'},behavior:{autoPlay:true,playsInline:true,localStorage:false},behaviour:{autoPlay:true,playsInline:true,localStorage:false},ui:{watermark:wmText()?{text:wmText(),mode:'random'}:undefined}});if(done||tk!==ptok){try{pl.destroy()}catch(_){}return}done=true;clearTimeout(fb);
    const E=pl.Events;pl.on(E.DurationChange,ev=>{const d=ev.data&&ev.data.duration;if(d>0)dur=d});pl.on(E.TimeUpdate,ev=>{const d=ev.data||{};if(d.duration>0)dur=d.duration;onT(d.currentTime)});pl.on(E.Ended,onEnd);
    let fixed=false;pl.on(E.Playing,async()=>{if(fixed||tk!==ptok)return;fixed=true;try{const c=await pl.getCurrentTime(),d=await pl.getDuration();if(d>0)dur=d;if(sk>3&&sk<(d||1e9)-10){if(Math.abs(c-sk)>5)pl.seekTo(sk)}else if(c>5)pl.seekTo(0)}catch(_){}})}).catch(()=>{if(!done&&tk===ptok){done=true;clearTimeout(fb);ifr(v.f)}});return}
  const el=ifr(v.f);
